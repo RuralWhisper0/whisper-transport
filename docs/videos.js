@@ -47,3 +47,29 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
   }, {threshold: 0.1});
   document.querySelectorAll('.sectionHead,.cardHead,.videoLayout').forEach(element => observer.observe(element));
 }
+
+const line = document.querySelector('.reading-line');
+const sections = [...document.querySelectorAll('header nav a')].map(link => ({
+  link, section: document.querySelector(link.hash)
+}));
+let frame = 0;
+function updateNavigation() {
+  frame = 0;
+  const distance = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0;
+  line.style.transform = 'scaleX(' + progress + ')';
+  const threshold = document.querySelector('header').offsetHeight + 28;
+  const active = progress === 1 ? sections.at(-1) : sections.filter(item => item.section.getBoundingClientRect().top <= threshold).pop();
+  for (const item of sections) {
+    if (item === active) item.link.setAttribute('aria-current', 'location');
+    else item.link.removeAttribute('aria-current');
+  }
+}
+function scheduleNavigation() {
+  if (!frame) frame = requestAnimationFrame(updateNavigation);
+}
+window.addEventListener('scroll', scheduleNavigation, {passive:true});
+window.addEventListener('resize', scheduleNavigation);
+window.addEventListener('pageshow', scheduleNavigation);
+if ('ResizeObserver' in window) new ResizeObserver(scheduleNavigation).observe(document.body);
+scheduleNavigation();
