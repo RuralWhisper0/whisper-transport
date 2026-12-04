@@ -9,3 +9,27 @@
   @keyframes extend{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Night Platform */
+:root { --amber:#ffbb49; --rule:#405058; }
+body { background:#10171c; color:#edf4f2; }
+header,footer,.sectionHead,.source,.profile,.uploads,.uploads button { border-color:var(--rule); }
+.byline,time,footer { color:#bfcccd; }
+.cover { min-height:clamp(365px,43vw,570px); }
+.coverPhoto { z-index:-2; }
+.shade { background:linear-gradient(0deg,#050c12ee,transparent 85%),linear-gradient(90deg,#050c1266,transparent 62%); }
+h1 em,h2 span,.source,.profile:hover { color:var(--amber); }
+.coverText p::before,.cover::after { background:var(--amber); }
+.cover::after { content:""; position:absolute; bottom:0; left:0; width:100%; height:3px; transform-origin:left; }
+article,.uploads { background:#202c33; border-color:var(--rule); }
+.uploads button[aria-pressed=true] { background:#303c41; box-shadow:inset 3px 0 var(--amber); }
+.uploads button { position:relative; }
+.uploads button::after { content:"▶"; position:absolute; left:18px; top:50%; transform:translateY(-50%); background:#111b20e8; color:white; border-radius:50%; padding:6px 8px; font-size:12px; }
+.uploads button:is(:hover,:focus-visible,:active)::after { color:#10171c; background:var(--amber); }
+a:focus-visible,button:focus-visible { outline-color:var(--amber); }
+@media(prefers-reduced-motion:no-preference) {
+  .cover::after { animation:extend 1.3s ease-out both; }
+  .arriving { animation:arrive .55s ease-out both; }
+  .uploads button::after { transition:scale .2s,background .2s; }
+  .uploads button:is(:hover,:focus-visible,:active)::after { scale:1.1; }
+}
