@@ -4,4 +4,4 @@ The scheduled workflow refreshes public YouTube uploads approximately every 30 m
 
 ## Publishing site changes
 
-Commit site changes to `dev` first. Open a pull request from `dev` into `main` so Josh can review the changes. For a release, update the footer version and its entry in the version history on `dev`. Merge into `main` once Josh approves publication. GitHub Pages then publishes the release.
+Review proposed changes in chat. Once Josh approves publication, update the site on `main` with the footer version and release notes. GitHub Pages publishes the release.
