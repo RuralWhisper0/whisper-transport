@@ -10,7 +10,7 @@
     .history { max-width:54rem; margin:2rem auto; }
     .history h1 { font-size:clamp(2.5rem,7vw,4rem); }
     .history h2 { font-size:1.55rem; margin:.35rem 0 1rem; }
-    .history section { padding:1.5rem 0; border-top:1px solid var(--rule); }
+    .history section { scroll-margin-top:90px; padding:1.5rem 0; border-top:1px solid var(--rule); }
     .history ul { padding-left:1.3rem; margin:0; line-height:1.65; }
     .history li + li { margin-top:.45rem; }
     .history time { color:var(--amber); }
@@ -20,15 +20,15 @@
 <header><div class="nav"><a class="brand" href="./"><img src="./favicon.svg" width="34" height="34" alt="">Whisper Transport</a><nav aria-label="Site"><a href="./">Home</a></nav></div></header>
 <main class="history">
   <h1>Version history</h1>
-  <section>
+  <section id="v1-1-3">
     <time datetime="2026-12-09">9 December 2026</time>
-    <h2>Recommended Sites and December snowfall</h2>
+    <h2>v1.1.3 · Recommended Sites and December snowfall</h2>
     <ul>
       <li><strong>Added</strong> the Recommended Sites tab with OpenTrainTimes, trainlogger, Rail Record, Realtime Trains and Viaduct.</li>
       <li><strong>Changed</strong> the recommendation cards to describe what each site does.</li>
       <li><strong>Added</strong> falling snow for December and increased its density slightly. It switches off on 1 January.</li>
       <li><strong>Removed</strong> the snow that settled on the banner and title bars. The falling flakes remain.</li>
-      <li><strong>Added</strong> this version history to the site footer.</li>
+      <li><strong>Added</strong> a footer link showing the current site version and its release notes.</li>
     </ul>
   </section>
   <section>
@@ -47,5 +47,5 @@
     <ul><li><strong>Added</strong> the Whisper Transport site on GitHub Pages with Instagram and automatically refreshed YouTube uploads.</li></ul>
   </section>
 </main>
-<footer><a href="./">Back to Whisper Transport</a><a href="https://github.com/RuralWhisper0/whisper-transport/commits/main/">Full change history on GitHub</a></footer>
+<footer><a href="./">Back to Whisper Transport</a><a href="#v1-1-3">v1.1.3 · Version history</a><a href="https://github.com/RuralWhisper0/whisper-transport/commits/main/">Full change history on GitHub</a></footer>
 </body></html>
