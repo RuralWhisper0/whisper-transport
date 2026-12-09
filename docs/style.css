@@ -63,3 +63,16 @@ footer { flex-wrap:wrap; gap:12px 20px; }
   .embeds article { transition:border-color .22s,box-shadow .22s; }
   .embeds article:hover,.embeds article:focus-within { border-color:#aa813f; box-shadow:0 4px 22px #0004; }
 }
+
+#recommended-sites { scroll-margin-top:90px; }
+.site-links { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.site-links a { display:grid; gap:7px; height:100%; padding:18px; border:1px solid var(--rule); border-radius:8px; background:#202c33; }
+.site-links a:is(:hover,:focus-visible) { border-color:var(--amber); text-decoration:none; }
+.site-links strong { color:var(--amber); font-size:1.15rem; }
+.site-links span { color:#bfcccd; line-height:1.5; }
+@media (max-width:700px) {
+  .nav { height:auto; flex-direction:column; align-items:flex-start; padding-top:8px; }
+  .nav nav { flex-wrap:wrap; }
+  #posts,#youtube,#recommended-sites { scroll-margin-top:100px; }
+  .site-links { grid-template-columns:1fr; }
+}
