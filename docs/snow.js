@@ -24,7 +24,7 @@
     layer.setAttribute('aria-hidden', 'true');
     layer.style.cssText = 'position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:6';
     document.body.append(layer);
-    const count = Math.min(36, Math.max(14, Math.round(innerWidth / 30)));
+    const count = Math.min(42, Math.max(16, Math.round(innerWidth / 26)));
     for (let i = 0; i < count; i++) {
       const flake = document.createElement('i');
       const size = 2 + Math.random() * 3;
