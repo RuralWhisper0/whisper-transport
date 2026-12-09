@@ -26,22 +26,23 @@
     const snowCaps = document.createElement('style');
     snowCaps.textContent = `
       .sectionHead, .cardHead { position: relative; }
-      .sectionHead::before, .cardHead::before {
+      body > header::after, .sectionHead::before, .cardHead::before {
         content: '';
         position: absolute;
         pointer-events: none;
         left: 0;
         right: 0;
-        height: 5px;
+        height: 9px;
+        z-index: 1;
         background: linear-gradient(#f5faff, #cad9dd);
         clip-path: polygon(0 70%, 3% 50%, 7% 58%, 11% 28%, 15% 12%, 19% 34%, 25% 42%, 31% 78%, 39% 90%, 48% 64%, 52% 51%, 57% 66%, 65% 86%, 73% 60%, 78% 31%, 83% 19%, 88% 38%, 95% 53%, 100% 75%, 100% 100%, 0 100%);
         transform-origin: bottom;
-        animation: wt-snow-settle 42s ease-out both;
+        animation: wt-snow-settle 20s ease-out both;
       }
-      .sectionHead::before { bottom: calc(100% + 3px); }
+      body > header::after, .sectionHead::before { bottom: 0; }
       .cardHead::before { top: 0; }
       @keyframes wt-snow-settle {
-        from { transform: scaleY(.18); opacity: .5; }
+        from { transform: scaleY(.5); opacity: .9; }
         to { transform: scaleY(1); opacity: .94; }
       }
     `;
