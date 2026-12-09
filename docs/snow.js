@@ -23,6 +23,29 @@
     layer.className = 'seasonal-snow';
     layer.setAttribute('aria-hidden', 'true');
     layer.style.cssText = 'position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:6';
+    const snowCaps = document.createElement('style');
+    snowCaps.textContent = `
+      .sectionHead, .cardHead { position: relative; }
+      .sectionHead::before, .cardHead::before {
+        content: '';
+        position: absolute;
+        pointer-events: none;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(#f5faff, #cad9dd);
+        clip-path: polygon(0 70%, 3% 50%, 7% 58%, 11% 28%, 15% 12%, 19% 34%, 25% 42%, 31% 78%, 39% 90%, 48% 64%, 52% 51%, 57% 66%, 65% 86%, 73% 60%, 78% 31%, 83% 19%, 88% 38%, 95% 53%, 100% 75%, 100% 100%, 0 100%);
+        transform-origin: bottom;
+        animation: wt-snow-settle 42s ease-out both;
+      }
+      .sectionHead::before { bottom: calc(100% + 3px); }
+      .cardHead::before { top: 0; }
+      @keyframes wt-snow-settle {
+        from { transform: scaleY(.18); opacity: .5; }
+        to { transform: scaleY(1); opacity: .94; }
+      }
+    `;
+    layer.append(snowCaps);
     document.body.append(layer);
     const count = Math.min(42, Math.max(16, Math.round(innerWidth / 26)));
     for (let i = 0; i < count; i++) {
