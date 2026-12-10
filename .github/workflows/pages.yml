@@ -17,8 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - run: python3 -m unittest discover -s tests
       - run: python3 refresh.py
-        continue-on-error: ${{ github.event_name != 'schedule' }}
+        env:
+          WHISPER_MAP_BOOTSTRAP: ${{ github.event.before == 'e85f92a70dc21fa021fe739f8e243d80a7f00b2f' && '1' || '0' }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

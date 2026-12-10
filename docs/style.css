@@ -76,3 +76,13 @@ footer { flex-wrap:wrap; gap:12px 20px; }
   #posts,#youtube,#recommended-sites { scroll-margin-top:100px; }
   .site-links { grid-template-columns:1fr; }
 }
+
+.map-invite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,36%);align-items:stretch;overflow:hidden;margin:1rem 0 1.6rem;background:#18282f;color:#f5f4ed;border:1px solid #53676d;border-radius:12px;text-decoration:none}
+.map-invite>div{padding:clamp(1rem,3vw,2rem)}
+.map-invite .map-kicker{color:#ffbd55;font-weight:700;margin:0 0 .45rem}
+.map-invite h2{font-size:clamp(1.4rem,4vw,2.3rem);line-height:1.12;margin:0}
+.map-invite div>p:not(.map-kicker){margin:.5rem 0 .9rem}
+.map-invite span{display:inline-block;background:#ffbd55;color:#10171c;border-radius:5px;padding:.55rem .8rem;font-weight:700}
+.map-invite img{display:block;width:100%;height:100%;object-fit:cover;min-height:0}
+.map-invite:focus-visible{outline:3px solid #905200;outline-offset:3px}
+@media(max-width:520px){.map-invite{grid-template-columns:minmax(0,1fr)}.map-invite img{height:120px;object-position:center 66%}.nav nav{flex-wrap:wrap;justify-content:flex-end;gap:.25rem .65rem}}
