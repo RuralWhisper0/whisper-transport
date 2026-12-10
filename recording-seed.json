@@ -525,6 +525,15 @@
   },
   "places": [
     {
+      "name": "Abbey Wood (area)",
+      "lat": 51.49,
+      "lon": 0.12,
+      "ids": [
+        "OfTQCUOvHPc"
+      ],
+      "zoom": 11
+    },
+    {
       "name": "Alexandra Palace",
       "lat": 51.598225,
       "lon": -0.120129,
@@ -533,6 +542,24 @@
         "bjuKx2CyLsk",
         "BESxeyh2V4A"
       ]
+    },
+    {
+      "name": "Ashford (town area)",
+      "lat": 51.146,
+      "lon": 0.871,
+      "ids": [
+        "qFXpqUvEvGM"
+      ],
+      "zoom": 12
+    },
+    {
+      "name": "Ashford East Junction (area)",
+      "lat": 51.142,
+      "lon": 0.89,
+      "ids": [
+        "SnignKyChho"
+      ],
+      "zoom": 12
     },
     {
       "name": "Ashford International",
@@ -564,7 +591,11 @@
         "uO15ULgFNyw",
         "aqN1GNxTpKo",
         "10mM-aMZFwU",
-        "Q8MSB96SxEs"
+        "Q8MSB96SxEs",
+        "lxRIVJzjODQ",
+        "LYNgrvhZ27I",
+        "ilRWrnyxdGo",
+        "7jKrI1Ln8h4"
       ]
     },
     {
@@ -606,6 +637,25 @@
         "cEyhrTAR0Dc",
         "W-_qGwOeiwk"
       ]
+    },
+    {
+      "name": "Bluebell Railway (route area)",
+      "lat": 51.055,
+      "lon": -0.035,
+      "ids": [
+        "-1yxi5kYRto",
+        "fgW51Jck_Zg"
+      ],
+      "zoom": 11
+    },
+    {
+      "name": "Bluebell Railway – East Grinstead",
+      "lat": 51.125,
+      "lon": -0.018,
+      "ids": [
+        "LrKSEjz1gUo"
+      ],
+      "zoom": 12
     },
     {
       "name": "Brent Cross West",
@@ -661,6 +711,15 @@
       ]
     },
     {
+      "name": "Cooden Beach to Bexhill (ride)",
+      "lat": 50.838,
+      "lon": 0.437,
+      "ids": [
+        "pd52b8v7A-U"
+      ],
+      "zoom": 12
+    },
+    {
       "name": "Crewe",
       "lat": 53.088963,
       "lon": -2.432636,
@@ -669,6 +728,15 @@
         "izquITWkiWA",
         "Zcl9vfncgDI"
       ]
+    },
+    {
+      "name": "Cross Levels Way railway bridge",
+      "lat": 50.791251,
+      "lon": 0.281915,
+      "ids": [
+        "2UFFrap1ZaI"
+      ],
+      "zoom": 13
     },
     {
       "name": "Derby",
@@ -702,8 +770,18 @@
       "lon": -0.017887,
       "ids": [
         "eCc2GWkiygk",
-        "fQgYBWalYe4"
+        "fQgYBWalYe4",
+        "w2pI1JMqYBo"
       ]
+    },
+    {
+      "name": "East Sussex and Kent (regional collection)",
+      "lat": 51.03,
+      "lon": 0.57,
+      "ids": [
+        "G4uG9IbCcNM"
+      ],
+      "zoom": 8
     },
     {
       "name": "Eastbourne",
@@ -714,11 +792,23 @@
       ]
     },
     {
+      "name": "Eastbourne carriage sidings (area)",
+      "lat": 50.776,
+      "lon": 0.276,
+      "ids": [
+        "k8xZT2QEv3g"
+      ],
+      "zoom": 13
+    },
+    {
       "name": "Eastbourne seafront",
       "lat": 50.762,
       "lon": 0.289,
       "ids": [
-        "G3JqtUp3kqA"
+        "G3JqtUp3kqA",
+        "hGxrQIYMMQE",
+        "ParZ-hTU2zo",
+        "qGsCFTtaJ44"
       ]
     },
     {
@@ -849,7 +939,8 @@
         "5XwoytzcMiQ",
         "A4bXt0xbQE8",
         "fq7Pmr6NoYE",
-        "HVSMj0EAo48"
+        "HVSMj0EAo48",
+        "M8ROSF7erg0"
       ]
     },
     {
@@ -884,8 +975,18 @@
       "ids": [
         "Z6Abr1YWKqs",
         "5tN4jmSJEOA",
-        "nwwE83ym8-g"
+        "nwwE83ym8-g",
+        "UckliLVMNCU"
       ]
+    },
+    {
+      "name": "Hastings (town area)",
+      "lat": 50.856,
+      "lon": 0.581,
+      "ids": [
+        "BA8wOvMaADM"
+      ],
+      "zoom": 11
     },
     {
       "name": "Haywards Heath",
@@ -950,6 +1051,19 @@
       ]
     },
     {
+      "name": "London (city area)",
+      "lat": 51.51,
+      "lon": -0.12,
+      "ids": [
+        "g2ZKEzc6r0c",
+        "VWdjLvnjf9Y",
+        "s0iZDtjnKRk",
+        "RtJwZg4rPkA",
+        "QRQyOvMqqos"
+      ],
+      "zoom": 9
+    },
+    {
       "name": "London Blackfriars",
       "lat": 51.510735,
       "lon": -0.103554,
@@ -962,8 +1076,18 @@
       "lat": 51.505035,
       "lon": -0.085058,
       "ids": [
-        "VBsEPY9WoSg"
+        "VBsEPY9WoSg",
+        "3yNkuF2wInw"
       ]
+    },
+    {
+      "name": "London Charing Cross",
+      "lat": 51.507497,
+      "lon": -0.123689,
+      "ids": [
+        "Q9zO6A-760s"
+      ],
+      "zoom": 12
     },
     {
       "name": "London Euston",
@@ -974,7 +1098,8 @@
         "yTBFJ78n9Wo",
         "JPB3-_0eggE",
         "fh1juKZ9REc",
-        "kf-NqQz4_FI"
+        "kf-NqQz4_FI",
+        "_wsowcRnkWE"
       ]
     },
     {
@@ -992,6 +1117,15 @@
         "_CXq71K9cYw",
         "nIkj83GvUoY"
       ]
+    },
+    {
+      "name": "London Marylebone",
+      "lat": 51.524371,
+      "lon": -0.163592,
+      "ids": [
+        "q6KWcR2nbtg"
+      ],
+      "zoom": 12
     },
     {
       "name": "London Paddington",
@@ -1072,6 +1206,24 @@
       ]
     },
     {
+      "name": "Ore (area)",
+      "lat": 50.868,
+      "lon": 0.593,
+      "ids": [
+        "9sDqk3nOuHk"
+      ],
+      "zoom": 12
+    },
+    {
+      "name": "Orpington (town area)",
+      "lat": 51.375,
+      "lon": 0.099,
+      "ids": [
+        "IhQ2jh6-iKI"
+      ],
+      "zoom": 12
+    },
+    {
       "name": "Peterborough",
       "lat": 52.574604,
       "lon": -0.250316,
@@ -1088,7 +1240,9 @@
       "lon": 0.325291,
       "ids": [
         "4R4jddTS-C8",
-        "qZ-krqyBUb0"
+        "qZ-krqyBUb0",
+        "maY2qCl-Mhw",
+        "q7sh8F9Z34g"
       ]
     },
     {
@@ -1098,6 +1252,15 @@
       "ids": [
         "48PiGAi3ilI"
       ]
+    },
+    {
+      "name": "Portsmouth (city area)",
+      "lat": 50.8,
+      "lon": -1.08,
+      "ids": [
+        "wOzMvPCyZ6Q"
+      ],
+      "zoom": 10
     },
     {
       "name": "Portsmouth Harbour",
@@ -1166,7 +1329,8 @@
         "pZ8_30ONzdE",
         "EFXRCNiqybw",
         "wDQ7eMqm21w",
-        "35G182BNto4"
+        "35G182BNto4",
+        "9JrpL7FmGac"
       ]
     },
     {
@@ -1214,6 +1378,16 @@
       ]
     },
     {
+      "name": "Watercress Line (route area)",
+      "lat": 51.087,
+      "lon": -1.105,
+      "ids": [
+        "ogMmxrAi-YI",
+        "fRTslOgAQWQ"
+      ],
+      "zoom": 11
+    },
+    {
       "name": "Watford Junction",
       "lat": 51.663945,
       "lon": -0.396111,
@@ -1230,7 +1404,8 @@
         "AEcIXFO7_WQ",
         "wdVq3P1u_MQ",
         "YAsy8SLgM6o",
-        "w6RBotVF9_0"
+        "w6RBotVF9_0",
+        "GLtpGkvBjeg"
       ]
     },
     {
@@ -1258,6 +1433,67 @@
         "E7Q-QeTqzXI",
         "ufStgWIB25M"
       ]
+    },
+    {
+      "name": "Westenhanger crossover (area)",
+      "lat": 51.095,
+      "lon": 1.04,
+      "ids": [
+        "8teDWjFjF-U"
+      ],
+      "zoom": 12
+    },
+    {
+      "name": "Wivelsfield",
+      "lat": 50.964361,
+      "lon": -0.120721,
+      "ids": [
+        "N_U578pyJEw"
+      ],
+      "zoom": 12
     }
-  ]
+  ],
+  "locationEvidence": {
+    "lxRIVJzjODQ": "Video description identifies AFK (Ashford International).",
+    "OfTQCUOvHPc": "The description says “Recorded at Abby wood.” Approximate area.",
+    "hGxrQIYMMQE": "Eastbourne Airbourne display area, identified from the video title.",
+    "ParZ-hTU2zo": "Eastbourne Airbourne display area, identified from the video description.",
+    "qGsCFTtaJ44": "The video description identifies the Eastbourne air show. Pin marks the display area.",
+    "UckliLVMNCU": "The description identifies the Class 313 leaving in Hastings.",
+    "LYNgrvhZ27I": "The video description identifies Ashford International.",
+    "2UFFrap1ZaI": "YouTube location tag: Cross Levels Way Railway Bridge.",
+    "N_U578pyJEw": "YouTube location tag: Wivelsfield Train Station - Southern Railway.",
+    "q6KWcR2nbtg": "YouTube location tag: Marylebone Railway Station.",
+    "ilRWrnyxdGo": "YouTube location tag: Ashford International Railway Station - Southeastern & Southern.",
+    "g2ZKEzc6r0c": "YouTube location tag: London.",
+    "Q9zO6A-760s": "YouTube location tag: Charing Cross.",
+    "VWdjLvnjf9Y": "YouTube location tag: London.",
+    "w2pI1JMqYBo": "YouTube location tag: East Grinstead Railway Station - Southern Railway.",
+    "8teDWjFjF-U": "YouTube location tag: Westenhanger.",
+    "GLtpGkvBjeg": "YouTube location tag: Watford Junction Railway Station.",
+    "9JrpL7FmGac": "YouTube location tag: Saint Leonards Warrior Square Railway Station.",
+    "_wsowcRnkWE": "YouTube location tag: London Euston Station.",
+    "M8ROSF7erg0": "YouTube location tag: Hampden Park.",
+    "wOzMvPCyZ6Q": "YouTube location tag: Portsmouth.",
+    "9sDqk3nOuHk": "YouTube location tag: Ore.",
+    "maY2qCl-Mhw": "YouTube location tag: Pevensey & Westham Train Station - Southern Railway.",
+    "BA8wOvMaADM": "YouTube location tag: Hastings.",
+    "7jKrI1Ln8h4": "YouTube location tag: Ashford International.",
+    "q7sh8F9Z34g": "YouTube location tag: Pevensey and Westham.",
+    "qFXpqUvEvGM": "YouTube location tag: Ashford.",
+    "IhQ2jh6-iKI": "YouTube location tag: Orpington.",
+    "LrKSEjz1gUo": "YouTube location tag: Bluebell Railway - (East Grinstead,Station).",
+    "3yNkuF2wInw": "YouTube location tag: London Bridge.",
+    "ogMmxrAi-YI": "Approximate filming area identified in the video title.",
+    "fRTslOgAQWQ": "Approximate filming area identified in the video title.",
+    "-1yxi5kYRto": "Approximate filming area identified in the video title.",
+    "fgW51Jck_Zg": "Approximate filming area identified in the video title.",
+    "s0iZDtjnKRk": "Approximate filming area identified in the video title.",
+    "RtJwZg4rPkA": "Approximate filming area identified in the video title.",
+    "QRQyOvMqqos": "Approximate filming area identified in the video title.",
+    "SnignKyChho": "Approximate filming area identified in the video title.",
+    "G4uG9IbCcNM": "Approximate filming area identified in the video title.",
+    "pd52b8v7A-U": "Approximate filming area identified in the video title.",
+    "k8xZT2QEv3g": "Approximate filming area identified in the video title."
+  }
 }

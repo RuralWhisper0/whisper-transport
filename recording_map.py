@@ -43,7 +43,7 @@ def build(seed, previous, uploads):
             name = match_place(t, places)
             if name:
                 names[name]["ids"].insert(0,i)
-    return {"archive":archive,"places":places}
+    return {"archive":archive,"places":places,"locationEvidence":seed.get("locationEvidence", {})}
 
 def script_json(obj):
     return json.dumps(obj, ensure_ascii=True, separators=(",", ":")).replace("<",r"\u003c")
@@ -65,7 +65,7 @@ def overview(places, coasts):
     for p in reversed(places):
         x,y=project(p["lon"],p["lat"])
         r=round(2+min(5,math.sqrt(len(p["ids"]))*0.65),1)
-        parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ffbd55" fill-opacity=".8" stroke="#142831" stroke-width=".8"/>')
+        parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ffbd55" fill-opacity=".8" stroke="#142831" stroke-width=".8"><title>{len(p["ids"])} recordings</title></circle>')
     return ''.join(parts)+"</svg>\n"
 
 def write(data, docs):
@@ -74,7 +74,7 @@ def write(data, docs):
     mapped={i for p in places for i in p["ids"]}
     if not mapped.issubset(archive):
         raise ValueError("Pin links to missing upload")
-    (docs/"places.js").write_text(f"const archive={script_json(archive)};\nconst places={script_json(places)};\n")
+    (docs/"places.js").write_text(f"const archive={script_json(archive)};\nconst places={script_json(places)};\nconst locationEvidence={script_json(data.get('locationEvidence', {}))};\n")
     (docs/"map-overview.svg").write_text(overview(places,coasts))
     (docs/"recording-archive.json").write_text(script_json({"archive":archive})+"\n")
 

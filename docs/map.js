@@ -1,5 +1,5 @@
-document.querySelector("#map-summary").textContent = new Set(places.flatMap(p=>p.ids)).size + " recordings across " + places.length + " places. Tap a group to zoom in, then choose a pin. Locations are approximate and based on video titles.";
-document.querySelector("#archive-heading").textContent = "Browse all " + Object.keys(archive).length + " uploads";
+document.querySelector('#map-summary').textContent = new Set(places.flatMap(place => place.ids)).size + ' videos and one Instagram post across ' + places.length + ' places. Tap a group to zoom in, then choose a pin. Locations are approximate. Some cover a whole route or region.';
+document.querySelector('#archive-heading').textContent = 'Browse all ' + Object.keys(archive).length + ' uploads';
 const map = L.map('map', {minZoom:4, maxZoom:13, scrollWheelZoom:false});
 L.geoJSON(coastlines, {interactive:false, style:{color:'#61838c',weight:1,fillColor:'#31464e',fillOpacity:1},attribution:'Map: Natural Earth'}).addTo(map);
 const detailPane = map.createPane('streetDetail');
@@ -23,6 +23,9 @@ const clusters = L.markerClusterGroup({
 const recordingChoice = document.querySelector('#recording-choice');
 function showRecording(id) {
   document.querySelector('#recording').textContent=archive[id];
+  const evidence=document.querySelector('#evidence');
+  evidence.textContent=locationEvidence[id] || '';
+  evidence.hidden=!locationEvidence[id];
   document.querySelector('#thumb').src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
   document.querySelector('#watch').href='https://www.youtube.com/watch?v='+id;
 }
@@ -32,18 +35,36 @@ const markers = places.map((place,index) => {
   return L.marker(points[index], {icon:pinIcon(false),title:place.name,alt:place.name})
     .bindTooltip(place.name).addTo(clusters).on('click', () => choose(index,true));
 });
+const photosButton = document.querySelector('#photos');
+const videosButton = document.querySelector('#videos');
+function showMedia(photos) {
+  document.querySelector('#photos-panel').hidden = !photos;
+  document.querySelector('#videos-panel').hidden = photos;
+  photosButton.setAttribute('aria-pressed', String(photos));
+  videosButton.setAttribute('aria-pressed', String(!photos));
+  const frame = document.querySelector('#photos-panel iframe');
+  if (photos && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
+}
+photosButton.onclick = () => showMedia(true);
+videosButton.onclick = () => showMedia(false);
 function choose(index, focus) {
   const place=places[index];
   select.value=String(index);
+  const hasPhoto = place.name === 'Hampden Park';
+  document.querySelector('#media-options').hidden = !hasPhoto;
+  videosButton.textContent = 'Videos (' + place.ids.length + ')';
+  showMedia(hasPhoto);
   markers.forEach((marker,i)=>marker.setIcon(pinIcon(i===index)).setZIndexOffset(i===index?100:0));
-  if(focus){map.setView(points[index],Math.max(12,map.getZoom()),{animate:false});markers[index].openTooltip();}
+  if(focus){map.setView(points[index],place.zoom ?? Math.max(12,map.getZoom()),{animate:false});markers[index].openTooltip();}
   recordingChoice.replaceChildren(...place.ids.map((id,n)=>new Option((n+1)+'. '+archive[id],id)));
   showRecording(place.ids[0]);
 }
 select.onchange=()=>choose(Number(select.value),true);
 document.querySelector('#reset').onclick=()=>{markers.forEach(marker=>marker.closeTooltip());overview();};
 overview();
-choose(Math.max(0,places.findIndex(p=>p.name==='Hampden Park')),false);
+const requested=new URLSearchParams(location.search).get('place');
+const initial=places.findIndex(place=>place.name===requested);
+choose(initial>=0 ? initial : places.findIndex(place=>place.name==='Hampden Park'), initial>=0);
 const placeNames=new Map();
 for(const p of places) for(const id of p.ids){
   if(!placeNames.has(id)) placeNames.set(id,[]);

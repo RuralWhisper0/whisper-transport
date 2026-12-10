@@ -9,8 +9,8 @@ class RecordingMapTest(unittest.TestCase):
         self.seed=seed_data()
     def test_baseline_matches_reviewed_preview(self):
         self.assertEqual(len(self.seed["archive"]),522)
-        self.assertEqual(len(self.seed["places"]),64)
-        self.assertEqual(len({i for p in self.seed["places"] for i in p["ids"]}),282)
+        self.assertEqual(len(self.seed["places"]),83)
+        self.assertEqual(len({i for p in self.seed["places"] for i in p["ids"]}),323)
     def test_refresh_updates_archive_pins_and_overview(self):
         seed=self.seed
         uploads=[{"id":"aaa00000001","title":"Class 377 at Hampden Park"},
