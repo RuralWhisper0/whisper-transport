@@ -21,6 +21,10 @@ jobs:
       - run: python3 refresh.py
         env:
           WHISPER_MAP_BOOTSTRAP: ${{ github.event.before == 'e85f92a70dc21fa021fe739f8e243d80a7f00b2f' && '1' || '0' }}
+      - name: Refresh the featured Instagram post
+        run: python3 refresh_instagram.py
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
