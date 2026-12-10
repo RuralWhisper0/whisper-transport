@@ -1,13 +1,15 @@
-const list = document.querySelector('.uploads');
-const player = document.querySelector('.player');
+const list = document.querySelector('#youtube .uploads');
+const player = document.querySelector('#youtube .player');
+const playerTitle = document.querySelector('#video-title');
+const playerLink = document.querySelector('#youtube .videoLayout .watch');
 let selected;
 let lastFeed;
 function play(video) {
   const url = 'https://www.youtube-nocookie.com/embed/' + video.id;
   if (player.src !== url) player.src = url;
   player.title = video.title;
-  document.querySelector('#youtube h3').textContent = video.title;
-  document.querySelector('.watch').href = 'https://www.youtube.com/watch?v=' + video.id;
+  playerTitle.textContent = video.title;
+  playerLink.href = 'https://www.youtube.com/watch?v=' + video.id;
   for (const button of list.children) button.setAttribute('aria-pressed', String(button.dataset.id === video.id));
 }
 async function refresh() {
@@ -50,8 +52,8 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
 
 const line = document.querySelector('.reading-line');
 const sections = [...document.querySelectorAll('header nav a')].map(link => ({
-  link, section: document.querySelector(link.hash)
-}));
+  link, section: link.hash ? document.getElementById(link.hash.slice(1)) : null
+})).filter(item => item.section);
 let frame = 0;
 function updateNavigation() {
   frame = 0;
