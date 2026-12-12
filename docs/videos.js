@@ -12,9 +12,12 @@ function play(video) {
   playerLink.href = 'https://www.youtube.com/watch?v=' + video.id;
   for (const button of list.children) button.setAttribute('aria-pressed', String(button.dataset.id === video.id));
 }
+let refreshing = false;
 async function refresh() {
+  if (refreshing) return;
+  refreshing = true;
   try {
-    const response = await fetch('./videos.json', {cache: 'no-cache'});
+    const response = await fetch('./videos.json?t=' + Math.floor(Date.now() / 300000), {cache: 'no-store'});
     if (!response.ok) return;
     const videos = await response.json();
     const data = JSON.stringify(videos);
@@ -34,8 +37,10 @@ async function refresh() {
     list.replaceChildren(...buttons);
     play(selected || videos[0]);
   } catch { /* Keep the existing player available. */ }
+  finally { refreshing = false; }
 }
 refresh();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 setInterval(() => { if (!document.hidden) refresh(); }, 300000);
 
 if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
