@@ -20,16 +20,23 @@
     <script src="./scripts/home.js" defer></script>
     <script src="./scripts/videos.js" defer></script>
     <script src="./scripts/winter.js" defer></script>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/wt-180.png">
+    <meta name="theme-color" content="#10171c">
+    <link rel="stylesheet" href="/styles/discovery.css">
+    <script src="/scripts/discovery.js" defer></script>
   </head>
   <body id="top">
     <a class="skip" href="#content">Skip to content</a>
     <header>
       <div class="nav">
         <a class="brand" href="#top"><img src="./favicon.svg" width="34" height="34" alt="">Whisper Transport</a>
-        <nav aria-label="Sections">
+        <button id="menu" aria-expanded="false" aria-controls="sections" hidden>Menu</button>
+        <nav id="sections" aria-label="Sections">
+          <a href="/recordings/">Search recordings</a>
           <a href="./map.html">Recording map</a>
-          <a href="#posts">Instagram</a>
           <a href="#youtube">YouTube</a>
+          <a href="#posts">Instagram</a>
           <a href="#recommended-sites">Recommended Sites</a>
         </nav>
       </div>
@@ -46,6 +53,44 @@
           <p>TRANSPORT PHOTOS &amp; VIDEOS</p>
           <h1>Whisper<br><em>Transport.</em></h1>
           <span id="welcome">Welcome</span>
+        </div>
+      </section>
+
+      <form class="finder" role="search" action="/recordings/">
+        <input name="q" aria-label="Search recordings" type="search" placeholder="Place, train class or ship">
+        <button>Search</button>
+      </form>
+
+      <section id="youtube">
+        <div class="sectionHead">
+          <h2><svg aria-hidden="true" viewBox="0 0 28 20" class="youtube-logo"><path fill="#ff0033" d="M27.4 3.1A3.5 3.5 0 0 0 25 .6C22.8 0 14 0 14 0S5.2 0 3 .6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9A3.5 3.5 0 0 0 3 19.4c2.2.6 11 .6 11 .6s8.8 0 11-.6a3.5 3.5 0 0 0 2.4-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9Z"/><path fill="white" d="m11.2 14.3 7.3-4.3-7.3-4.3z"/></svg>YouTube<span>.</span></h2>
+          <a class="byline" href="https://www.youtube.com/@Whisper_Transport">View channel</a>
+        </div>
+        <a class="map-invite" href="./map.html">
+          <div>
+            <p class="map-kicker">Recording map</p>
+            <h3>Where I’ve been</h3>
+            <p>Pick a pin to see what I recorded there, from steam trains at the platform to ships leaving Portsmouth Harbour.</p>
+            <span>Explore the recording map</span>
+          </div>
+          <img src="./map-overview.svg" loading="lazy" decoding="async" alt="" width="420" height="245">
+        </a>
+        <h3>Recently uploaded</h3>
+        <div class="videoLayout" data-nosnippet>
+          <div>
+            <!-- latest-upload -->
+            <iframe class="player" title="Mayflower puffs past Imperial Wharf"
+              src="https://www.youtube-nocookie.com/embed/n_V1ulFgnGM"
+              allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <h3 id="video-title">Mayflower puffs past Imperial Wharf</h3>
+            <a class="byline watch" href="https://www.youtube.com/watch?v=n_V1ulFgnGM">
+              Watch on YouTube
+            </a>
+            <!-- /latest-upload -->
+            <a class="byline" id="details" href="/recordings/">Related recordings →</a>
+          </div>
+          <div class="uploads" role="group" aria-label="Recent uploads">
+          </div>
         </div>
       </section>
 
@@ -66,37 +111,6 @@
         </div>
       </section>
 
-      <section id="youtube">
-        <div class="sectionHead">
-          <h2><svg aria-hidden="true" viewBox="0 0 28 20" class="youtube-logo"><path fill="#ff0033" d="M27.4 3.1A3.5 3.5 0 0 0 25 .6C22.8 0 14 0 14 0S5.2 0 3 .6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9A3.5 3.5 0 0 0 3 19.4c2.2.6 11 .6 11 .6s8.8 0 11-.6a3.5 3.5 0 0 0 2.4-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9Z"/><path fill="white" d="m11.2 14.3 7.3-4.3-7.3-4.3z"/></svg>YouTube<span>.</span></h2>
-          <a class="byline" href="https://www.youtube.com/@Whisper_Transport">View channel</a>
-        </div>
-        <a class="map-invite" href="./map.html">
-          <div>
-            <p class="map-kicker">Recording map</p>
-            <h3>Where were these videos recorded?</h3>
-            <p>Explore my UK transport photos and videos. Use the recording map to find train recordings from the places I’ve visited.</p>
-            <span>Explore the recording map</span>
-          </div>
-          <img src="./map-overview.svg" loading="lazy" decoding="async" alt="" width="420" height="245">
-        </a>
-        <div class="videoLayout" data-nosnippet>
-          <div>
-            <!-- latest-upload -->
-            <iframe class="player" title="Mayflower puffs past Imperial Wharf"
-              src="https://www.youtube-nocookie.com/embed/n_V1ulFgnGM"
-              allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            <h3 id="video-title">Mayflower puffs past Imperial Wharf</h3>
-            <a class="byline watch" href="https://www.youtube.com/watch?v=n_V1ulFgnGM">
-              Watch on YouTube
-            </a>
-            <!-- /latest-upload -->
-          </div>
-          <div class="uploads" aria-label="Recent uploads">
-          </div>
-        </div>
-      </section>
-
       <section id="recommended-sites">
         <div class="sectionHead">
           <h2>Recommended Sites<span>.</span></h2>
@@ -111,7 +125,8 @@
       </section>
     </main>
     <footer>
-      Whisper Transport
+      <strong>Whisper Transport</strong>
+      <a href="/locations/">Location index</a>
       <a href="https://www.instagram.com/whisper_transport/">@whisper_transport</a>
       <a href="./history.html#v1-3-3">v1.3.3 · Version history</a>
       <a href="#top">Back to top</a>

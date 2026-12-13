@@ -1,0 +1,64 @@
+const { chromium, webkit } = require('playwright');
+const assert = require('node:assert/strict');
+const origin = 'http://127.0.0.1:8000';
+
+async function test(engine, width) {
+  const browser = await engine.launch();
+  try {
+    const page = await browser.newPage({viewport: {width, height: 844}, reducedMotion: 'reduce', serviceWorkers: 'block'});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/*', route => {
+      if (route.request().url().startsWith(origin + '/')) return route.continue();
+      return route.abort();
+    });
+    async function audit() {
+      await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
+      const report = await page.evaluate(async () => {
+        const result = await axe.run(document, {runOnly: ['wcag2a','wcag2aa','wcag21a','wcag21aa']});
+        const nav = performance.getEntriesByType('navigation')[0];
+        return {
+          width: document.documentElement.scrollWidth,
+          ready: nav.domContentLoadedEventEnd,
+          bytes: nav.encodedBodySize,
+          issues: result.violations.map(v => [v.id, v.impact, v.nodes.slice(0, 3).map(n => n.target)])
+        };
+      });
+      console.log(engine.name(), page.url(), JSON.stringify(report));
+      assert.ok(report.width <= width && report.ready < 4000 && report.bytes < 600000);
+      assert.deepEqual(report.issues.filter(v => ['serious','critical'].includes(v[1])), []);
+    }
+    await page.goto(origin + '/');
+    await page.locator('.uploads button').first().waitFor();
+    await audit();
+    if (width < 960) {
+      await page.click('#menu');
+      assert.ok(await page.isVisible('#sections'));
+      await page.keyboard.press('Escape');
+      assert.ok(!await page.isVisible('#sections'));
+    }
+    await page.fill('.finder input', 'Mayflower');
+    await page.click('.finder button');
+    await page.waitForSelector('#collection');
+    await page.getByRole('button', {name:'Trains', exact:true}).click();
+    assert.ok(await page.locator('.tile:visible').count());
+    await page.fill('.finder input','no-such-upload-12345');
+    assert.ok(await page.isDisabled('#random'));
+    await page.fill('.finder input','Imperial Wharf');
+    await audit();
+    await page.click('#random');
+    await page.waitForSelector('.screen');
+    assert.match(page.url(), /n_V1ulFgnGM/);
+    await audit();
+    await page.locator('.tools a[href^="/map"]').click();
+    await page.waitForSelector('#recording:not(:empty)');
+    assert.match(await page.textContent('#recording'), /Mayflower/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+(async () => {
+  await test(chromium, 1440);
+  await test(webkit, 390);
+})().catch(error => { console.error(error); process.exitCode = 1; });

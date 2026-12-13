@@ -1,6 +1,8 @@
 """Generate plain HTML pages from the same reviewed locations as the map."""
 
 import re
+import recordings
+from icons import icons
 from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
@@ -19,11 +21,17 @@ def page(route, title, description, body):
     <link rel="canonical" href="{SITE}{route}">
     <link rel="icon" href="/favicon.svg">
     <link rel="stylesheet" href="/styles/directory.css">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/wt-180.png">
+    <meta name="theme-color" content="#10171c">
+    <link rel="stylesheet" href="/styles/discovery.css">
+    <script src="/scripts/discovery.js" defer></script>
   </head>
   <body>
     <header>
       <a href="/"><img src="/favicon.svg" width="34" height="34" alt="">Whisper Transport</a>
       <a href="/map.html">Recording map</a>
+      <a class="find-link" href="/recordings/">Search recordings</a>
     </header>
     <main>
 {body}
@@ -34,9 +42,11 @@ def page(route, title, description, body):
 
 
 def render_locations(data, docs):
+    icons(docs)
     folder = docs / 'locations'
     folder.mkdir(exist_ok=True)
     routes = ['/', '/map.html', '/history.html', '/locations/']
+    routes.extend(recordings.render(data, docs, page, SITE))
     links = []
     for place in sorted(data['places'], key=lambda p: p['name'].casefold()):
         name = place['name']
@@ -56,7 +66,7 @@ def render_locations(data, docs):
         for video in ids:
             title = escape(data['archive'][video])
             rows.append(
-                f'<li><a href="https://www.youtube.com/watch?v={video}">{title}</a>'
+                f'<li><a href="/recordings/{video}.html">{title}</a>'
                 f'<a class="map-link" href="/map.html?{query}&amp;video={video}" '
                 f'aria-label="Show {title} on the map">On map</a></li>'
             )
@@ -82,6 +92,11 @@ def render_locations(data, docs):
 
 
 if __name__ == '__main__':
-    from recording_map import seed_data
+    import json
+    from recording_map import build, seed_data, write
 
-    render_locations(seed_data(), Path('docs'))
+    docs = Path('docs')
+    seed = seed_data()
+    data = build(seed, seed, json.loads((docs / 'videos.json').read_text()))
+    write(data, docs)
+    render_locations(data, docs)

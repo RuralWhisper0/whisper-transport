@@ -33,7 +33,10 @@ def latest_uploads(url):
         video_id = entry.findtext('yt:videoId', '', ns)
         title = entry.findtext('a:title', '', ns)
         if re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id) and title:
-            videos.append({'id': video_id, 'title': title})
+            video = {'id': video_id, 'title': title}
+            if published(entry):
+                video['published'] = entry.findtext('a:published', '', ns)
+            videos.append(video)
     if not videos:
         raise ValueError('No uploads returned')
     return videos
@@ -114,7 +117,14 @@ def main():
             videos = latest_uploads(CHANNEL_FEED)
         except (OSError, ValueError, ElementTree.ParseError):
             print('Channel feed unavailable, trying the uploads playlist')
-            videos = latest_uploads(PLAYLIST_FEED)
+            try:
+                videos = latest_uploads(PLAYLIST_FEED)
+            except (OSError, ValueError, ElementTree.ParseError):
+                print('::warning::YouTube unavailable. Keeping the last public uploads.')
+                with urlopen('https://whispertransport.co.uk/videos.json', timeout=15) as response:
+                    videos = json.load(response)
+                if not videos or any(previous['archive'].get(v['id']) != v['title'] for v in videos):
+                    raise ValueError('Cannot verify last uploads against the public archive')
     snapshot = json.loads((docs / 'videos.json').read_text(encoding='utf-8'))
     videos = reconcile(videos, snapshot, datetime.now(timezone.utc))
     page = docs / 'index.html'

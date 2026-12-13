@@ -1,5 +1,7 @@
 name: Site checks
 on:
+  push:
+    branches: ['development/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -17,9 +19,25 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests
       - run: |
-          for file in docs/scripts/*.js; do
+          for file in docs/scripts/*.js docs/sw.js; do
             node --check "$file" || exit 1
           done
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1 axe-core@4.10.3
+      - run: npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 locations.py
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory docs &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused --fail --silent http://127.0.0.1:8000/ -o /dev/null
+          node tests/browser.cjs
   public-site:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

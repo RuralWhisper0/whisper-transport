@@ -62,3 +62,11 @@ Pull requests run the Python tests and JavaScript syntax checks. The tests build
 The separate Site checks workflow checks production daily at 08:23 UTC. It compares the public YouTube feed with recent uploads after a three-hour grace period, checks thumbnails and tries the recommended links. A failure appears in Actions and does not stop publication. Some external sites reject automated requests. Check those links manually before removing them.
 
 Dependabot reviews GitHub Actions monthly. The Leaflet files under `docs/` are vendored separately.
+
+## Recording pages and preview checks
+
+The local build combines the reviewed seed and recent snapshot. Production also keeps previous uploads and publication dates supplied by YouTube. The recording index uses title keywords for transport filters. A mixed recording can appear in two filters. Watch pages rank related recordings by shared location, title words and transport type.
+
+Keep generated `docs/recordings/` and `docs/wt-*.png` out of commits. The manifest uses those PNGs. Only the offline notice is cached, so playback and search require a connection.
+
+Development branches and pull requests run desktop Chromium and mobile-width WebKit against a local build with external requests blocked. The browser log includes DOM readiness, document bytes and axe findings. Serious accessibility issues, horizontal overflow, documents over 600 kB or DOM readiness over four seconds fail the check. The daily live check samples 12 archive embeds. Investigate warnings before changing an entry, as YouTube can restrict automated requests.

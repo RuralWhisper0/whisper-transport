@@ -18,7 +18,7 @@ def match_place(title, places):
             term += r" (?:railway |train )?station"
         else:
             term += r"(?: (?:railway |train )?station)?"
-        if re.search(r"\bat\s+" + term + r"(?![\w'-])", title, re.I):
+        if re.search(r"\b(?:at|passing|passes|past|filmed near|recorded near)\s+" + term + r"(?![\w'-])", title, re.I):
             candidates.append(name)
     return candidates[0] if len(candidates) == 1 else None
 
@@ -35,6 +35,8 @@ def build(seed, previous, uploads):
     recent = {v["id"]: v["title"] for v in uploads}
     archive = {**recent, **{k:v for k,v in archive.items() if k not in recent}}
     places = [{**p, "ids": list(p["ids"])} for p in seed["places"]]
+    if not any(p["name"] == "Imperial Wharf" for p in places):
+        places.append({"name":"Imperial Wharf", "lat":51.475, "lon":-0.183, "zoom":13, "ids":[]})
     names = {p["name"]:p for p in places}
     seed_ids = set(seed["archive"])
     # Evaluate all non-curated uploads on each run, so new matching rules can also place older pending uploads.
@@ -43,7 +45,9 @@ def build(seed, previous, uploads):
             name = match_place(t, places)
             if name:
                 names[name]["ids"].insert(0,i)
-    return {"archive":archive,"places":places,"locationEvidence":seed.get("locationEvidence", {})}
+    published = dict(previous.get("published", {}))
+    published.update({v["id"]:v["published"] for v in uploads if v.get("published")})
+    return {"archive":archive,"published":published,"places":[p for p in places if p["ids"]],"locationEvidence":seed.get("locationEvidence", {})}
 
 def script_json(obj):
     return json.dumps(obj, ensure_ascii=True, separators=(",", ":")).replace("<",r"\u003c")
@@ -76,7 +80,7 @@ def write(data, docs):
         raise ValueError("Pin links to missing upload")
     (docs/"places.js").write_text(f"const archive={script_json(archive)};\nconst places={script_json(places)};\nconst locationEvidence={script_json(data.get('locationEvidence', {}))};\n")
     (docs/"map-overview.svg").write_text(overview(places,coasts))
-    (docs/"recording-archive.json").write_text(script_json({"archive":archive})+"\n")
+    (docs/"recording-archive.json").write_text(script_json({"archive":archive,"published":data.get("published", {})})+"\n")
 
 def seed_data():
     return json.loads(Path("recording-seed.json").read_text())

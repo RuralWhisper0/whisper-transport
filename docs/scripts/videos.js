@@ -9,6 +9,7 @@ let lastFeed;
 function play(video) {
   const url = 'https://www.youtube-nocookie.com/embed/' + video.id;
   if (player.src !== url) player.src = url;
+  document.querySelector('#details').href = '/recordings/' + video.id + '.html';
   player.title = video.title;
   playerTitle.textContent = video.title;
   playerLink.href = 'https://www.youtube.com/watch?v=' + video.id;
@@ -26,7 +27,7 @@ async function refresh() {
     if (!response.ok) throw new Error('Upload list unavailable');
     const videos = await response.json();
     const data = JSON.stringify(videos);
-    if (!Array.isArray(videos) || !videos.length) throw new Error('No uploads');
+    if (!Array.isArray(videos) || !videos.length || videos.some(v => !/^[a-zA-Z0-9_-]{11}$/.test(v.id) || !v.title)) throw new Error('No uploads');
     if (data === lastFeed) return;
     const buttons = videos.map(video => {
       const button = document.createElement('button');
@@ -58,6 +59,7 @@ async function refresh() {
   }
 }
 refresh();
+window.addEventListener('online', refresh);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refresh();
 });

@@ -39,6 +39,9 @@ class SiteTests(unittest.TestCase):
         cls.addClassCleanup(temp.cleanup)
         cls.root = Path(temp.name) / 'docs'
         shutil.copytree(DOCS, cls.root)
+        for generated in ('locations', 'recordings'):
+            if (cls.root / generated).exists():
+                shutil.rmtree(cls.root / generated)
         cls.data = seed_data()
         render_locations(cls.data, cls.root)
         cls.pages = {path: Page(path) for path in cls.root.rglob('*.html')}
@@ -86,7 +89,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(pairs, expected)
         root = ElementTree.parse(self.root / 'sitemap.xml')
         urls = {loc.text for loc in root.findall('.//{*}loc')}
-        self.assertEqual(urls, paths | {SITE + suffix for suffix in ('/', '/map.html', '/history.html')})
+        self.assertEqual(urls, paths | {SITE + "/recordings/"} | {SITE + f"/recordings/{vid}.html" for vid in self.data["archive"]} | {SITE + suffix for suffix in ('/', '/map.html', '/history.html')})
 
     def test_directory_escapes_titles_and_place_names(self):
         data = {'places': [{'name': 'A & B', 'ids': ['TEST0000001']}],

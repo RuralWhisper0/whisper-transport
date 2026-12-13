@@ -68,6 +68,7 @@ function showRecording(id) {
   const link = new URLSearchParams({ place: places[select.selectedIndex].name, video: id });
   document.querySelector('#recording-link').href = './map.html?' + link;
   thumb.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+  document.querySelector('#details').href = '/recordings/' + id + '.html';
   document.querySelector('#watch').href = 'https://www.youtube.com/watch?v=' + id;
 }
 recordingChoice.onchange = () => showRecording(recordingChoice.value);
@@ -154,7 +155,7 @@ function listUploads() {
     const item = document.createElement('li'),
       link = document.createElement('a'),
       location = document.createElement('small');
-    link.href = 'https://www.youtube.com/watch?v=' + id;
+    link.href = '/recordings/' + id + '.html';
     link.textContent = title;
     location.textContent = (placeNames.get(id) || ['Location pending']).join(' · ');
     item.append(link, location);

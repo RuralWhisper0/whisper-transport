@@ -17,11 +17,17 @@
     <link rel="stylesheet" href="leaflet/leaflet.css">
     <link rel="stylesheet" href="clusters/MarkerCluster.css">
     <link rel="stylesheet" href="./styles/map.css">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/wt-180.png">
+    <meta name="theme-color" content="#10171c">
+    <link rel="stylesheet" href="/styles/discovery.css">
+    <script src="/scripts/discovery.js" defer></script>
   </head>
   <body>
     <header>
       Whisper Transport
       <a href="./">Home</a>
+      <a class="find-link" href="/recordings/">Search recordings</a>
     </header>
     <main>
       <h1>Recording map.</h1>
@@ -51,6 +57,7 @@
               <img alt="" id="thumb" decoding="async" width="480" height="270">
               <h2 id="recording"></h2>
               <p id="evidence" hidden></p>
+              <a id="details" href="/recordings/">Related recordings</a>
               <a class="watch" id="watch">Watch on YouTube</a>
               <a id="recording-link">Link to this recording</a>
             </div>

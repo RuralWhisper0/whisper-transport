@@ -1,0 +1,12 @@
+{
+  "name":"Whisper Transport",
+  "short_name":"Whisper",
+  "display":"standalone",
+  "start_url":"/",
+  "theme_color":"#10171c",
+  "background_color":"#10171c",
+  "icons":[
+    {"src":"/wt-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"/wt-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

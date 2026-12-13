@@ -1,0 +1,63 @@
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+body {font-family: Inter, system-ui, sans-serif}
+header {align-items: center; flex-wrap: wrap}
+header a, footer a, .tools a, .byline, main nav a {
+  display: inline-flex; align-items: center; min-height: 44px;
+}
+.nav nav a:first-child, .find-link {color: #ffbd55}
+.nav .brand, footer strong {letter-spacing: -.035em}
+.nav nav a:first-child::before, footer strong::before {
+  content: ''; display: inline-block; width: .55rem; height: .55rem;
+  border-radius: 50%; border: 2px solid #ffbd55; margin-right: .5rem;
+}
+footer {align-items: center; border-top: 4px double #52646d}
+footer strong {color: #edf4f2; font-size: 1.12rem}
+.finder, .tools {display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: 1.2rem 0}
+.finder {flex-wrap: nowrap; background: #202f37; border: 1px solid #50646e; border-radius: .6rem; padding: .4rem}
+.finder input {background: transparent; color: white; border: 0; flex: 1; min-width: 0; font: inherit; padding: .6rem}
+.finder input::placeholder {color: #c5d3d5}
+.finder button, .tools button, #menu {
+  min-height: 46px; border-radius: .4rem; font: 600 .94rem Inter, sans-serif;
+  background: #19262d; color: #edf4f2; border: 1px solid #63767d; padding: .6rem .9rem; cursor: pointer;
+}
+.finder button, .tools button[aria-pressed=true] {background: #ffbb49; color: #10171c; border-color: #ffbb49}
+.tools button:hover, #menu:hover {border-color: #ffbb49}
+.tools a {margin-right: 1rem}
+#random {margin-left: auto; color: #ffbd55}
+#random:disabled {opacity: .55}
+.tiles {display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,17rem),1fr)); gap: 2rem 1rem}
+.tile {text-decoration: none; overflow-wrap: anywhere; color: #edf4f2; line-height: 1.4}
+.tile img {display: block; width: 100%; height: auto; border-radius: .45rem; background: #22333c}
+.tile small {display: block; margin: .75rem 0 .25rem; color: #ffbd55}
+.tile:hover strong {text-decoration: underline}
+.subject {font-size: clamp(1.65rem, 4.5vw, 3rem); line-height: 1.13; overflow-wrap: anywhere}
+.screen {width: 100%; aspect-ratio: 16/9; border: none; background: #080d11}
+#results {font-size: 1.2rem; margin: 2rem 0 1rem}
+#menu, [hidden] {display: none}
+:focus-visible {outline: 3px solid #ffbd55; outline-offset: 2px}
+@media (max-width: 1080px) {
+  header .nav {height: auto; min-height: 66px; padding-block: 8px; flex-flow: row wrap; align-items: center}
+  #menu:not([hidden]) {display: block}
+  #menu:not([hidden])[aria-expanded=false] + nav {display: none}
+  .nav #sections {display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: .2rem; margin-top: .5rem}
+  .nav #sections a {border-top: 1px solid #405058; font-size: .92rem}
+  #random {margin-left: 0}
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {navigation: auto}
+  ::view-transition-group(root) {animation-duration: .18s}
+}
+@media (prefers-reduced-motion: reduce) {html {scroll-behavior: auto}}
+
+#details, main summary, .panel a, .panel button, .panel select {
+  min-height: 44px; line-height: 1.45;
+}
+#details, .panel a {display: inline-flex; align-items: center; margin-inline-end: .8rem}
+#details {color: #ffbd55}
+#youtube .watch {margin-right: 1rem}
+@media (min-width:1081px) {header .nav nav {gap: 1rem}}

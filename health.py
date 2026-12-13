@@ -82,6 +82,17 @@ def main():
                 issues.append(f'Unexpected thumbnail response: {url}')
         except OSError as error:
             issues.append(f'Check thumbnail {url}: {error}')
+    # Rotate through the archive without making hundreds of requests every day.
+    ids = sorted(json.loads(get(SITE + '/recording-archive.json'))['archive'])
+    offset = datetime.now(timezone.utc).toordinal() * 12
+    for index in range(min(12, len(ids))):
+        video = ids[(offset + index) % len(ids)]
+        try:
+            result = json.loads(get('https://www.youtube.com/oembed?format=json&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D' + video))
+            if not result.get('title'):
+                issues.append(f'Missing embed title for {video}')
+        except (OSError, ValueError) as error:
+            issues.append(f'Check availability or embed permissions for {video}: {error}')
     for issue in issues:
         print(issue)
     if issues:
