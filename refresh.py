@@ -9,6 +9,7 @@ from urllib.request import urlopen
 from xml.etree import ElementTree
 from recording_map import build, seed_data, write
 
+
 def latest_uploads(url):
     with urlopen(url, timeout=30) as response:
         feed = ElementTree.parse(response)
@@ -29,31 +30,50 @@ def latest_uploads(url):
         raise ValueError('No uploads returned')
     return videos
 
+
 def update_player(page, video):
-    title = escape(video['title'])
+    """Replace only the marked player, preserving the surrounding homepage."""
+    start = '<!-- latest-upload -->'
+    end = '<!-- /latest-upload -->'
+    if page.count(start) != 1 or page.count(end) != 1 or page.index(start) > page.index(end):
+        raise ValueError('Expected one marked homepage YouTube player')
+
     video_id = video['id']
-    page, count = re.subn(
-        r'(<iframe class="player" title=")[^"]*(" src="https://www.youtube-nocookie.com/embed/)[\w-]+(".*?</iframe><h3 id="video-title">)[^<]*(</h3><a class="byline watch" href="https://www.youtube.com/watch\?v=)[\w-]+',
-        lambda m: m[1] + title + m[2] + video_id + m[3] + title + m[4] + video_id,
-        page, flags=re.S)
-    if count != 1:
-        raise ValueError('Expected one homepage YouTube player')
-    return page
+    if not re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id):
+        raise ValueError('Invalid YouTube video ID')
+    title = escape(video['title'])
+    before, _, rest = page.partition(start)
+    after = rest.partition(end)[2]
+    indent = re.search(r'[ \t]*$', before).group()
+    player = [
+        start,
+        f'<iframe class="player" title="{title}"',
+        f'  src="https://www.youtube-nocookie.com/embed/{video_id}"',
+        '  allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>',
+        f'<h3 id="video-title">{title}</h3>',
+        f'<a class="byline watch" href="https://www.youtube.com/watch?v={video_id}">',
+        '  Watch on YouTube',
+        '</a>',
+        end,
+    ]
+    return before + ('\n' + indent).join(player) + after
+
 
 def reconcile(videos, snapshot, now):
     # Bridge the verified Short while the public channel feed catches up.
     # Expire the override so a later removal is respected.
-    if (now < datetime(2026, 12, 15, tzinfo=timezone.utc)
+    if (len(snapshot) >= 2 and now < datetime(2026, 12, 15, tzinfo=timezone.utc)
             and videos[0]['id'] == snapshot[1]['id']
             and all(v['id'] != snapshot[0]['id'] for v in videos)):
         return [snapshot[0], *videos][:15]
     return videos
 
+
 def main():
     docs = Path('docs')
     seed = seed_data()
     event = os.getenv('GITHUB_EVENT_NAME')
-    base_url = os.getenv('WHISPER_ARCHIVE_URL','https://whispertransport.co.uk/recording-archive.json')
+    base_url = os.getenv('WHISPER_ARCHIVE_URL', 'https://whispertransport.co.uk/recording-archive.json')
     try:
         with urlopen(base_url, timeout=20) as response:
             previous = json.load(response)
@@ -73,14 +93,15 @@ def main():
         except (OSError, ValueError, ElementTree.ParseError):
             print('Channel feed unavailable, trying the uploads playlist')
             videos = latest_uploads(feed_url + 'playlist_id=UU' + channel[2:])
-    snapshot = json.loads((docs/'videos.json').read_text(encoding='utf-8'))
+    snapshot = json.loads((docs / 'videos.json').read_text(encoding='utf-8'))
     videos = reconcile(videos, snapshot, datetime.now(timezone.utc))
-    page = docs/'index.html'
+    page = docs / 'index.html'
     page.write_text(update_player(page.read_text(encoding='utf-8'), videos[0]), encoding='utf-8')
     print('Latest YouTube upload:', videos[0]['id'])
     data = build(seed, previous, videos)
-    write(data,docs)
-    (docs/'videos.json').write_text(json.dumps(videos, ensure_ascii=False, indent=2)+'\n',encoding='utf-8')
+    write(data, docs)
+    (docs / 'videos.json').write_text(json.dumps(videos, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
-if __name__=='__main__':
+
+if __name__ == '__main__':
     main()
