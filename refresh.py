@@ -11,6 +11,12 @@ from locations import render_locations
 from recording_map import build, seed_data, write
 
 
+CHANNEL_ID = 'UC1sABE0unEztmS1wIwZIRFg'
+FEED_URL = 'https://www.youtube.com/feeds/videos.xml?'
+CHANNEL_FEED = FEED_URL + 'channel_id=' + CHANNEL_ID
+PLAYLIST_FEED = FEED_URL + 'playlist_id=UU' + CHANNEL_ID[2:]
+
+
 def latest_uploads(url):
     with urlopen(url, timeout=30) as response:
         feed = ElementTree.parse(response)
@@ -84,16 +90,14 @@ def main():
             previous = seed
         else:
             raise
-    channel = 'UC1sABE0unEztmS1wIwZIRFg'
-    feed_url = 'https://www.youtube.com/feeds/videos.xml?'
     if os.getenv('WHISPER_FEED_URL'):
         videos = latest_uploads(os.environ['WHISPER_FEED_URL'])
     else:
         try:
-            videos = latest_uploads(feed_url + 'channel_id=' + channel)
+            videos = latest_uploads(CHANNEL_FEED)
         except (OSError, ValueError, ElementTree.ParseError):
             print('Channel feed unavailable, trying the uploads playlist')
-            videos = latest_uploads(feed_url + 'playlist_id=UU' + channel[2:])
+            videos = latest_uploads(PLAYLIST_FEED)
     snapshot = json.loads((docs / 'videos.json').read_text(encoding='utf-8'))
     videos = reconcile(videos, snapshot, datetime.now(timezone.utc))
     page = docs / 'index.html'

@@ -54,3 +54,11 @@ At a milestone, update both footer links, add one dated list to the history page
 ## Location pages
 
 Run `python3 locations.py` before local preview to build the directory and sitemap. The Pages build uses the merged archive instead. Keep generated location HTML out of commits. The links use place names and YouTube IDs, so check existing links before renaming locations.
+
+## Site checks
+
+Pull requests run the Python tests and JavaScript syntax checks. The tests build the location directory in a temporary folder and check links, anchors, page headings, alternative text attributes, iframe titles and sitemap entries.
+
+The separate Site checks workflow checks production daily at 08:23 UTC. It compares the public YouTube feed with recent uploads after a three-hour grace period, checks thumbnails and tries the recommended links. A failure appears in Actions and does not stop publication. Some external sites reject automated requests. Check those links manually before removing them.
+
+Dependabot reviews GitHub Actions monthly. The Leaflet files under `docs/` are vendored separately.
