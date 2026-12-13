@@ -673,3 +673,18 @@ article, .uploads {
   margin-right: .2em;
   vertical-align: baseline;
 }
+
+.uploads img { height: auto; }
+
+.skip {
+  position: fixed;
+  top: .5rem;
+  left: .5rem;
+  z-index: 8;
+  padding: .75rem;
+  background: #10171c;
+  color: var(--amber);
+  transform: translateY(-160%);
+}
+
+.skip:focus { transform: none; }

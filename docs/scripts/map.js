@@ -62,7 +62,12 @@ function showRecording(id) {
   const evidence = document.querySelector('#evidence');
   evidence.textContent = locationEvidence[id] || '';
   evidence.hidden = !locationEvidence[id];
-  document.querySelector('#thumb').src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+  const thumb = document.querySelector('#thumb');
+  thumb.onerror = () => { thumb.hidden = true; };
+  thumb.hidden = false;
+  const link = new URLSearchParams({ place: places[select.selectedIndex].name, video: id });
+  document.querySelector('#recording-link').href = './map.html?' + link;
+  thumb.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
   document.querySelector('#watch').href = 'https://www.youtube.com/watch?v=' + id;
 }
 recordingChoice.onchange = () => showRecording(recordingChoice.value);
@@ -114,6 +119,17 @@ overview();
 const requested = new URLSearchParams(location.search).get('place');
 const initial = places.findIndex(place => place.name === requested);
 choose(initial >= 0 ? initial : places.findIndex(place => place.name === 'Hampden Park'), initial >= 0);
+
+const requestedVideo = new URLSearchParams(location.search).get('video');
+if (initial >= 0 && places[initial].ids.includes(requestedVideo)) {
+  showMedia(false);
+  recordingChoice.value = requestedVideo;
+  showRecording(requestedVideo);
+}
+
+if (location.hash === '#archive-heading') {
+  document.querySelector('#archive').open = true;
+}
 
 // A recording can appear at several places in the archive.
 const placeNames = new Map();

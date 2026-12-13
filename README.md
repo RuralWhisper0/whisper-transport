@@ -7,6 +7,7 @@
 From the repository root, serve the checked-in site with Python 3.11 or newer.
 
 ```sh
+python3 locations.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
@@ -44,4 +45,12 @@ for script in docs/scripts/*.js; do node --check "$script" || exit 1; done
 
 Check the homepage, player, recording map and release links at phone and desktop widths. In December, check the footer train and reduced-motion mode.
 
-Use one version per UK calendar day. On the first release of the day, update both footer links and add a dated section to the history page. Append later changes to that list. Scheduled recording updates do not change the version.
+## Release milestones
+
+Routine maintenance, content updates and seasonal switches keep the current version. Review fixes monthly and publish a patch when there is a useful collection to describe. Ship urgent fixes immediately. Use a minor release for a significant feature and a major release for a redesign or rebuild.
+
+At a milestone, update both footer links, add one dated list to the history page and tag the approved production commit with the same version. Group changes released on the same UK date. Git history records individual changes.
+
+## Location pages
+
+Run `python3 locations.py` before local preview to build the directory and sitemap. The Pages build uses the merged archive instead. Keep generated location HTML out of commits. The links use place names and YouTube IDs, so check existing links before renaming locations.

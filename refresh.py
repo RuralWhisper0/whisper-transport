@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
 from xml.etree import ElementTree
+from locations import render_locations
 from recording_map import build, seed_data, write
 
 
@@ -100,6 +101,7 @@ def main():
     print('Latest YouTube upload:', videos[0]['id'])
     data = build(seed, previous, videos)
     write(data, docs)
+    render_locations(data, docs)
     (docs / 'videos.json').write_text(json.dumps(videos, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

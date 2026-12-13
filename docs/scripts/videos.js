@@ -23,15 +23,19 @@ async function refresh() {
     const response = await fetch('./videos.json?t=' + Math.floor(Date.now() / refreshInterval), {
       cache: 'no-store'
     });
-    if (!response.ok) return;
+    if (!response.ok) throw new Error('Upload list unavailable');
     const videos = await response.json();
     const data = JSON.stringify(videos);
-    if (!videos.length || data === lastFeed) return;
-    lastFeed = data;
+    if (!Array.isArray(videos) || !videos.length) throw new Error('No uploads');
+    if (data === lastFeed) return;
     const buttons = videos.map(video => {
       const button = document.createElement('button');
       button.dataset.id = video.id;
       const photo = document.createElement('img');
+      photo.width = 320;
+      photo.height = 180;
+      photo.decoding = 'async';
+      photo.onerror = () => { photo.remove(); };
       photo.src = 'https://i.ytimg.com/vi/' + video.id + '/mqdefault.jpg';
       photo.alt = '';
       photo.loading = 'lazy';
@@ -44,7 +48,12 @@ async function refresh() {
     });
     list.replaceChildren(...buttons);
     play(selected || videos[0]);
-  } catch {/* Keep the existing player available. */} finally {
+    lastFeed = data;
+  } catch {
+    if (!lastFeed) {
+      list.textContent = 'Recent uploads could not load. Use View channel to see the full list.';
+    }
+  } finally {
     refreshing = false;
   }
 }

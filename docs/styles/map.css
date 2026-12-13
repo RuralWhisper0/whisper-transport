@@ -233,3 +233,17 @@ summary {
   border-radius: 6px;
   display: block;
 }
+
+#thumb { height: auto; }
+#thumb[hidden] { display: none; }
+
+#recording-link {
+  display: inline-block;
+  margin: .75rem .4rem;
+  text-underline-offset: .2em;
+}
+
+:focus-visible {
+  outline: 3px solid #ffbd55;
+  outline-offset: 3px;
+}

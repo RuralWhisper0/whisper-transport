@@ -22,6 +22,7 @@
     <script src="./scripts/winter.js" defer></script>
   </head>
   <body id="top">
+    <a class="skip" href="#content">Skip to content</a>
     <header>
       <div class="nav">
         <a class="brand" href="#top"><img src="./favicon.svg" width="34" height="34" alt="">Whisper Transport</a>
@@ -35,10 +36,10 @@
       <div class="reading-line" aria-hidden="true">
       </div>
     </header>
-    <main>
+    <main id="content">
 
       <section class="cover" data-nosnippet>
-        <img class="coverPhoto" src="./railway.webp" alt="Two trains beneath a glass station roof">
+        <img class="coverPhoto" width="1536" height="864" fetchpriority="high" src="./railway.webp" alt="Two trains beneath a glass station roof">
         <div class="shade" aria-hidden="true">
         </div>
         <div class="coverText">
@@ -77,7 +78,7 @@
             <p>Explore my UK transport photos and videos. Use the recording map to find train recordings from the places I’ve visited.</p>
             <span>Explore the recording map</span>
           </div>
-          <img src="./map-overview.svg" alt="" width="420" height="245">
+          <img src="./map-overview.svg" loading="lazy" decoding="async" alt="" width="420" height="245">
         </a>
         <div class="videoLayout" data-nosnippet>
           <div>

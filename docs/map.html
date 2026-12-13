@@ -26,6 +26,7 @@
     <main>
       <h1>Recording map.</h1>
       <p id="map-summary">323 videos and one Instagram post across 83 places. Tap a group to zoom in, then choose a pin. Pins include filming areas such as towns, bridges and heritage lines. Some cover a whole route or region.</p>
+      <p><a href="/locations/">Browse all locations by name</a></p>
       <div class="layout">
         <div id="map" aria-label="Map of recording locations">
         </div>
@@ -47,15 +48,16 @@
             <label for="recording-choice">Recording at this location</label>
             <select id="recording-choice"></select>
             <div aria-live="polite">
-              <img alt="" id="thumb">
+              <img alt="" id="thumb" decoding="async" width="480" height="270">
               <h2 id="recording"></h2>
               <p id="evidence" hidden></p>
               <a class="watch" id="watch">Watch on YouTube</a>
+              <a id="recording-link">Link to this recording</a>
             </div>
           </div>
         </section>
       </div>
-      <details>
+      <details id="archive">
         <summary id="archive-heading">Browse all uploads</summary>
         <p><label for="archive-search">Search by title or mapped location</label><br><input id="archive-search" type="search"></p>
         <label><input type="checkbox" id="unmapped"> Only show videos awaiting a location</label>
