@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from html import escape
+import hashlib
 import json
 import os
 import re
@@ -76,6 +77,22 @@ def reconcile(videos, snapshot, now):
     return videos
 
 
+def version_assets(docs):
+    """Change browser cache keys only when the corresponding asset changes."""
+    pattern = re.compile(r'((?:src|href)="(?:\./|/)?)(scripts/[a-z-]+\.js|styles/[a-z-]+\.css|places\.js)(?:\?v=[a-f0-9]+)?(")')
+    hashes = {}
+
+    def replace(match):
+        prefix, path, quote = match.groups()
+        if path not in hashes:
+            hashes[path] = hashlib.sha256((docs / path).read_bytes()).hexdigest()[:12]
+        return f'{prefix}{path}?v={hashes[path]}{quote}'
+
+    for page in docs.rglob('*.html'):
+        html = page.read_text(encoding='utf-8')
+        page.write_text(pattern.sub(replace, html), encoding='utf-8')
+
+
 def main():
     docs = Path('docs')
     seed = seed_data()
@@ -106,6 +123,7 @@ def main():
     data = build(seed, previous, videos)
     write(data, docs)
     render_locations(data, docs)
+    version_assets(docs)
     (docs / 'videos.json').write_text(json.dumps(videos, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

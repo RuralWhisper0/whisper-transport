@@ -18,6 +18,8 @@ class BuildTests(unittest.TestCase):
             root = Path(tmp)
             docs = root / 'docs'
             docs.mkdir()
+            for folder in ('scripts', 'styles'):
+                shutil.copytree(Path('docs') / folder, docs / folder)
             for name in ('index.html', 'videos.json', 'coasts.js'):
                 shutil.copyfile(Path('docs') / name, docs / name)
             shutil.copyfile(seed, root / seed.name)
@@ -43,3 +45,22 @@ class BuildTests(unittest.TestCase):
             for name in ('index.html', 'places.js', 'recording-archive.json',
                          'locations/hampden-park.html'):
                 self.assertIn(first['id'], (docs / name).read_text(encoding='utf-8'), name)
+
+    def test_cache_key_tracks_the_script_not_the_release(self):
+        from refresh import version_assets
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'scripts').mkdir()
+            script = root / 'scripts/map.js'
+            script.write_text('const version = 1;')
+            page = root / 'map.html'
+            page.write_text('<script src="./scripts/map.js"></script>')
+            version_assets(root)
+            first = page.read_text()
+            self.assertIn('map.js?v=', first)
+            version_assets(root)
+            self.assertEqual(page.read_text(), first)
+            script.write_text('const version = 2;')
+            version_assets(root)
+            self.assertNotEqual(page.read_text(), first)
