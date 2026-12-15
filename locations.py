@@ -31,6 +31,7 @@ def page(route, title, description, body):
     <header>
       <a href="/"><img src="/favicon.svg" width="34" height="34" alt="">Whisper Transport</a>
       <a href="/map.html">Recording map</a>
+      <a href="/fleet/">Fleet explorer</a>
       <a class="find-link" href="/recordings/">Search recordings</a>
     </header>
     <main>

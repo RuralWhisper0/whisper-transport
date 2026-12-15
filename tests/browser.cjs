@@ -53,6 +53,21 @@ async function test(engine, width) {
     await page.locator('.tools a[href^="/map"]').click();
     await page.waitForSelector('#recording:not(:empty)');
     assert.match(await page.textContent('#recording'), /Mayflower/);
+    await page.goto(origin + '/fleet/?class=377');
+    const train = page.locator('#fleet-list .tile:visible');
+    assert.ok(await train.count() > 5);
+    await page.fill('#fleet-controls input', '377111');
+    assert.match(await train.first().textContent(), /377 111/);
+    await page.waitForSelector('#fleet-map .leaflet-interactive');
+    await page.selectOption('#fleet-place', {index: 1});
+    assert.ok(await train.count() > 0);
+    await audit();
+    await page.click('#fleet-controls button');
+    assert.ok(await train.count() > 100);
+    await page.selectOption('[name="operator"]', 'LNER');
+    assert.ok(await train.count() > 0);
+    await page.fill('#fleet-controls input', '000000');
+    assert.equal(await train.count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

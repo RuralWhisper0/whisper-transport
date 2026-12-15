@@ -1,6 +1,7 @@
 """Static watch pages and searchable index, built from the map archive."""
 from collections import defaultdict
 from html import escape
+import fleet
 import json
 import re
 from urllib.parse import urlencode
@@ -38,6 +39,8 @@ def render(data, docs, page, site):
                 f'<img src="https://i.ytimg.com/vi/{vid}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">'
                 f'<small>{escape(label)}</small><strong>{escape(archive[vid])}</strong></a>')
 
+    fleet_tags = fleet.render(data, docs, page, card)
+    routes.append('/fleet/')
     buttons = ''.join(f'<button type="button" aria-pressed="{str(k == "All").lower()}">{k}</button>'
                       for k in ['All', *reversed(TYPES), 'Other'])
     body = f'''<a href="/">Home</a>
@@ -55,6 +58,8 @@ def render(data, docs, page, site):
         path = f'/recordings/{vid}.html'
         routes.append(path)
         links = []
+        for cls in fleet_tags.get(vid, {}).get('class', []):
+            links.append(f'<a href="/fleet/?class={cls}">Class {cls}</a>')
         for name in names[vid]:
             query = escape(urlencode({'place': name, 'video': vid}))
             links.append(f'<a href="/map.html?{query}">{escape(name)} on the map</a>')

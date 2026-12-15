@@ -89,7 +89,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(pairs, expected)
         root = ElementTree.parse(self.root / 'sitemap.xml')
         urls = {loc.text for loc in root.findall('.//{*}loc')}
-        self.assertEqual(urls, paths | {SITE + "/recordings/"} | {SITE + f"/recordings/{vid}.html" for vid in self.data["archive"]} | {SITE + suffix for suffix in ('/', '/map.html', '/history.html')})
+        self.assertEqual(urls, paths | {SITE + "/recordings/", SITE + "/fleet/"} | {SITE + f"/recordings/{vid}.html" for vid in self.data["archive"]} | {SITE + suffix for suffix in ('/', '/map.html', '/history.html')})
 
     def test_directory_escapes_titles_and_place_names(self):
         data = {'places': [{'name': 'A & B', 'ids': ['TEST0000001']}],

@@ -40,7 +40,7 @@ footer strong {color: #edf4f2; font-size: 1.12rem}
 #results {font-size: 1.2rem; margin: 2rem 0 1rem}
 #menu, [hidden] {display: none}
 :focus-visible {outline: 3px solid #ffbd55; outline-offset: 2px}
-@media (max-width: 1080px) {
+@media (max-width: 1150px) {
   header .nav {height: auto; min-height: 66px; padding-block: 8px; flex-flow: row wrap; align-items: center}
   #menu:not([hidden]) {display: block}
   #menu:not([hidden])[aria-expanded=false] + nav {display: none}
@@ -60,4 +60,4 @@ footer strong {color: #edf4f2; font-size: 1.12rem}
 #details, .panel a {display: inline-flex; align-items: center; margin-inline-end: .8rem}
 #details {color: #ffbd55}
 #youtube .watch {margin-right: 1rem}
-@media (min-width:1081px) {header .nav nav {gap: 1rem}}
+@media (min-width:1151px) {header .nav nav {gap: 1rem}}

@@ -1,0 +1,39 @@
+.fleet h1 { margin: .5em 0 .25em }
+.fleet p { max-width: 64ch; margin: 0 0 1.5rem }
+#fleet-controls {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr auto;
+  align-items: end;
+  gap: .9rem;
+  padding: 1.2rem;
+  border-block: 1px solid #52646d;
+  background: #19262d;
+}
+.fleet label { display: block; min-width: 0; font-weight: 600 }
+.fleet :is(input,select,button[type=reset]) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin-top: .35rem;
+  padding: .65rem;
+  border: 1px solid #6f818b;
+  border-radius: .35rem;
+  color-scheme: dark;
+  background: #10171c;
+  color: #edf4f2;
+  font: 1rem Inter, sans-serif;
+}
+.fleet input::placeholder { color: #b8c8cf }
+.fleet button[type=reset] { cursor: pointer; color: #ffbd55 }
+#fleet-total { font-size: 1.1rem; margin: 1.5rem 0 1rem }
+#fleet-map { height: clamp(265px,40vh,415px); background: #0a151e; border-radius: .55rem; margin-bottom: 1rem }
+#fleet-area { margin-bottom: 1.6rem }
+.fleet .tile span { display: block; color: #bccdd3; font-size: .85rem; margin-top: .4rem }
+.fleet .leaflet-control-attribution { color: #222; background: white }
+.fleet .leaflet-control-attribution a { color: #064865 }
+@media(max-width: 800px) {
+  #fleet-controls { grid-template-columns: 1fr 1fr; gap: .6rem; padding: .8rem }
+}
+@media(max-width: 360px) {
+  #fleet-controls { grid-template-columns: 1fr }
+}
