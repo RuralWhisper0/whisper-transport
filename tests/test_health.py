@@ -3,7 +3,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from xml.etree import ElementTree
 
-from health import Recommendations, missing_uploads
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+from health import Recommendations, check_recommendation, missing_uploads
 
 
 class HealthTests(unittest.TestCase):
@@ -27,3 +30,20 @@ class HealthTests(unittest.TestCase):
         links.feed(Path('docs/index.html').read_text(encoding='utf-8'))
         self.assertIn('https://www.opentraintimes.com/maps', links.links)
         self.assertFalse(any('youtube.com' in link for link in links.links))
+
+    def test_only_realtime_trains_homepage_400_is_a_warning(self):
+        home = 'https://www.realtimetrains.co.uk/'
+        for url, code, warning in [(home, 400, True), (home, 404, False),
+                                   (home, 503, False), (home + 'missing', 400, False),
+                                   ('https://example.org/', 400, False)]:
+            with self.subTest(url=url, code=code):
+                issues = []
+                error = HTTPError(url, code, 'Error', {}, None)
+                with patch('health.get', side_effect=error), patch('builtins.print') as log:
+                    check_recommendation(url, issues)
+                if warning:
+                    self.assertFalse(issues)
+                    self.assertIn('::warning', log.call_args.args[0])
+                else:
+                    self.assertTrue(issues)
+                    log.assert_not_called()

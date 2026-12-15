@@ -3,6 +3,7 @@
 import json
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
@@ -49,6 +50,22 @@ def get(url, size=2_000_000):
         return response.read(size)
 
 
+def check_recommendation(url, issues):
+    if not url.startswith('https://'):
+        issues.append(f'Unexpected link: {url}')
+        return
+    try:
+        get(url, 1)
+    except OSError as error:
+        # This homepage repeatedly rejects the GitHub runner's request.
+        # Keep the result visible without treating it as a confirmed outage.
+        if (url == 'https://www.realtimetrains.co.uk/' and
+                isinstance(error, HTTPError) and error.code == 400):
+            print(f'::warning title=Realtime Trains link unverified::{url} returned HTTP 400 to the automated check. Check in a browser.')
+            return
+        issues.append(f'Check {url} manually: {error}')
+
+
 def main():
     videos = json.loads(get(SITE + '/videos.json'))
     if not videos:
@@ -68,13 +85,7 @@ def main():
     if not links.links:
         issues.append('No recommended sites found')
     for url in links.links:
-        if not url.startswith('https://'):
-            issues.append(f'Unexpected link: {url}')
-            continue
-        try:
-            get(url, 1)
-        except OSError as error:
-            issues.append(f'Check {url} manually: {error}')
+        check_recommendation(url, issues)
     for video in videos:
         url = f"https://i.ytimg.com/vi/{video['id']}/mqdefault.jpg"
         try:

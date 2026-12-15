@@ -1,7 +1,7 @@
 name: Site checks
 on:
   push:
-    branches: ['development/**']
+    branches: ['development/**', main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -39,7 +39,7 @@ jobs:
           curl --retry 5 --retry-connrefused --fail --silent http://127.0.0.1:8000/ -o /dev/null
           node tests/browser.cjs
   public-site:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
