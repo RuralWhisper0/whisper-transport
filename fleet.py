@@ -21,9 +21,9 @@ PREFIXES = ('20 33 37 43 47 56 57 59 60 66 67 68 69 70 73 88 90 91 92 99 '
             '374 375 376 377 378 379 387 390 395 450 455 465 466 700 701 707 '
             '710 717 720 730 745 755 800 801 802 803 805 807 810').split()
 PREFIX = '|'.join(sorted(PREFIXES, key=len, reverse=True))
-UNIT = re.compile(rf'\b({PREFIX})[ -]?(\d{{3}})\b')
+UNIT = re.compile(rf'\b({PREFIX})[ -]?(\d{{3}})s?\b', re.I)
 CLASS = re.compile(r'\bclass\s*(\d{2,3})(?!\d)', re.I)
-SHORT = re.compile(rf'\b({PREFIX})(?:s\b|(?=\s+(?:pass(?:es|ing)?|departs?|arriv\w*|leaves?|tones?)\b))', re.I)
+SHORT = re.compile(rf'\b({PREFIX})(?:s\b|(?=\s+(?:pass(?:es|ing)?|depart(?:s|ing)?|horns?|test train|driver|shot|clips?|ecs|HS1|arriv\w*|leaves?|tones?)\b))', re.I)
 
 
 def identify(title):
@@ -41,7 +41,11 @@ def identify(title):
     # Remove full numbers first so a suffix like 171 201 cannot become a class.
     rest = UNIT.sub(' ', title)
     classes.update(SHORT.findall(rest))
-    classes.update(re.findall(r'\b(?:a|the|SE|car|this) (377|387|700|171)\b', rest, re.I))
+    # Short forms need railway context. Ignore unrelated counts such as subscribers.
+    classes.update(re.findall(
+        rf'\b(?:a|the|SE|car|this|from|fast|favourite|BR blue|LNER|Azuma|farewell|Gatwick Express) ({PREFIX})\b(?! subscribers)', rest, re.I))
+    for first, second in re.findall(rf'\b({PREFIX}) and ({PREFIX}) cross paths\b', rest, re.I):
+        classes.update((first, second))
     operators = {op for op, pattern in OPERATORS.items()
                  if re.search(rf'\b(?:{pattern})\b', title, re.I)}
     return {'class': sorted(classes), 'unit': sorted(units), 'operator': sorted(operators)}

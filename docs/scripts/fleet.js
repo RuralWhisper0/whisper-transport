@@ -83,7 +83,12 @@
   }
   form.oninput = () => { selected = ''; refresh(); };
   form.onsubmit = event => { event.preventDefault(); refresh(); };
-  form.onreset = () => { selected = ''; queueMicrotask(refresh); };
+  form.onreset = event => {
+    event.preventDefault();
+    controls.forEach(key => { field(key).value = ''; });
+    selected = '';
+    refresh();
+  };
   locationFilter.onchange = () => { selected = locationFilter.value; refresh(); };
   refresh();
 })();
