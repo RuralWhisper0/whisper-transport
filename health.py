@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
 from locations import SITE
-from refresh import CHANNEL_FEED
+from refresh import CHANNEL_FEED, PLAYLIST_FEED
 
 
 class Recommendations(HTMLParser):
@@ -66,6 +66,27 @@ def check_recommendation(url, issues):
         issues.append(f'Check {url} manually: {error}')
 
 
+def check_uploads(videos, issues):
+    temporary = []
+    for url in (CHANNEL_FEED, PLAYLIST_FEED):
+        try:
+            feed = ElementTree.fromstring(get(url))
+            missing = missing_uploads(feed, videos, datetime.now(timezone.utc))
+        except HTTPError as error:
+            if error.code in (502, 503, 504):
+                temporary.append(str(error.code))
+                continue
+            issues.append(f'Could not check the YouTube feed: {error}')
+            return
+        except (OSError, ValueError, ElementTree.ParseError) as error:
+            issues.append(f'Could not check the YouTube feed: {error}')
+            return
+        issues.extend(f'YouTube upload missing after three hours: {video}' for video in missing)
+        return
+    codes = ', '.join(temporary)
+    print(f'::warning title=YouTube freshness unverified::Both YouTube feeds returned temporary errors ({codes}). Upload freshness could not be verified on this run.')
+
+
 def main():
     videos = json.loads(get(SITE + '/videos.json'))
     if not videos:
@@ -74,12 +95,7 @@ def main():
     issues = []
     if '/embed/' + videos[0]['id'] not in page:
         issues.append('The homepage and upload list disagree')
-    try:
-        feed = ElementTree.fromstring(get(CHANNEL_FEED))
-        for video in missing_uploads(feed, videos, datetime.now(timezone.utc)):
-            issues.append(f'YouTube upload missing after three hours: {video}')
-    except (OSError, ValueError, ElementTree.ParseError) as error:
-        issues.append(f'Could not check the YouTube feed: {error}')
+    check_uploads(videos, issues)
     links = Recommendations()
     links.feed(page)
     if not links.links:

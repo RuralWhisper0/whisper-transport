@@ -6,7 +6,7 @@ from xml.etree import ElementTree
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-from health import Recommendations, check_recommendation, missing_uploads
+from health import CHANNEL_FEED, PLAYLIST_FEED, Recommendations, check_uploads, check_recommendation, missing_uploads
 
 
 class HealthTests(unittest.TestCase):
@@ -47,3 +47,28 @@ class HealthTests(unittest.TestCase):
                 else:
                     self.assertTrue(issues)
                     log.assert_not_called()
+
+    def test_playlist_fallback_still_reports_missing_uploads(self):
+        error = HTTPError(CHANNEL_FEED, 503, 'Unavailable', {}, None)
+        feed = b'<feed><entry><videoId>missing</videoId><published>2020-01-01T00:00:00Z</published></entry></feed>'
+        issues = []
+        with patch('health.get', side_effect=[error, feed]) as get:
+            check_uploads([], issues)
+        self.assertEqual([call.args[0] for call in get.call_args_list], [CHANNEL_FEED, PLAYLIST_FEED])
+        self.assertEqual(issues, ['YouTube upload missing after three hours: missing'])
+
+    def test_two_temporary_feed_errors_warn_and_preserve_other_failures(self):
+        error = HTTPError(CHANNEL_FEED, 503, 'Unavailable', {}, None)
+        issues = ['The homepage and upload list disagree']
+        with patch('health.get', side_effect=error), patch('builtins.print') as log:
+            check_uploads([], issues)
+        self.assertIn('::warning', log.call_args.args[0])
+        self.assertEqual(issues, ['The homepage and upload list disagree'])
+
+    def test_bad_playlist_response_still_fails(self):
+        error = HTTPError(CHANNEL_FEED, 503, 'Unavailable', {}, None)
+        issues = []
+        with patch('health.get', side_effect=[error, b'<feed/>']):
+            check_uploads([], issues)
+        self.assertEqual(len(issues), 1)
+        self.assertIn('No YouTube entries', issues[0])
