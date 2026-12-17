@@ -1,6 +1,6 @@
 # Whisper Transport
 
-[Whisper Transport](https://whispertransport.co.uk/) is Josh’s collection of UK transport photos and videos. The [recording map](https://whispertransport.co.uk/map.html) groups recordings by where they were made. The archive also lists uploads that have no confirmed location.
+[Whisper Transport](https://whispertransport.co.uk/) is a collection of UK transport photos and videos. The [recording map](https://whispertransport.co.uk/map.html) groups recordings by where they were made. The archive also lists uploads that have no confirmed location.
 
 ## Run locally
 
@@ -28,7 +28,7 @@ Open [localhost:8000](http://localhost:8000/). The pages use plain HTML, CSS and
 
 ## Recording updates
 
-The [Pages workflow](.github/workflows/pages.yml) runs on pushes to `main`, on manual runs and at 17 and 47 minutes past each hour. YouTube and GitHub can both delay updates. Instagram supplies its own profile embed.
+The [Pages workflow](.github/workflows/pages.yml) runs on pushes to `main`, on manual runs and at 17 and 47 minutes past each hour. YouTube and GitHub can both delay updates. The homepage and map link directly to Instagram.
 
 The build reads the last published archive before adding uploads. If the archive cannot be read, publication stops to protect earlier recordings. Make location corrections in the seed. The build generates `places.js`, `recording-archive.json`, `map-overview.svg` and `videos.json` under `docs/`. It also replaces the block between the two latest-upload comments in the homepage. The workflow publishes these outputs without committing them.
 

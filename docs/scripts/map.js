@@ -88,8 +88,6 @@ function showMedia(photos) {
   document.querySelector('#videos-panel').hidden = photos;
   photosButton.setAttribute('aria-pressed', String(photos));
   videosButton.setAttribute('aria-pressed', String(!photos));
-  const frame = document.querySelector('#photos-panel iframe');
-  if (photos && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
 }
 photosButton.onclick = () => showMedia(true);
 videosButton.onclick = () => showMedia(false);
