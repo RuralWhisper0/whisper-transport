@@ -1,7 +1,35 @@
 <!doctype html>
-<html lang="en-GB"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Offline | Whisper Transport</title><meta name="robots" content="noindex">
-<style>body{background:#10171c;color:#edf4f2;margin:12vh 8%;font:1.2rem system-ui}a{color:#ffbb49}</style>
-</head><body><main><h1>You’re offline</h1><p>Reconnect to load recordings and the map.</p>
-<a href="/">Try Whisper Transport again</a></main></body></html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#10171c">
+  <title>Offline | Whisper Transport</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles/error-pages.css">
+</head>
+<body class="offline">
+  <header><a href="/"><img src="/favicon.svg" alt="" width="34" height="34">Whisper Transport</a></header>
+  <main>
+    <div class="board">
+      <div class="display">
+        <span class="code">OFFLINE</span>
+        <h1>Signal lost</h1>
+        <div class="track" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <p>Your browser couldn’t reach Whisper Transport. Once you’re connected, try this page again.</p>
+    <nav aria-label="Page options">
+      <a href="/" id="retry">Try again</a>
+      <a href="/">Back to home</a>
+    </nav>
+  </main>
+  <script>
+    // A navigation fallback keeps the address the visitor was trying to open.
+    if (location.pathname !== '/offline.html') {
+      document.querySelector('#retry').href = location.href;
+    }
+  </script>
+</body>
+</html>
