@@ -23,7 +23,3 @@ p { font-size: 1.125rem; max-width: 47ch; color: #d2dcde; margin: 1.75rem 0 1.25
 nav { display: flex; flex-wrap: wrap; gap: .65rem }
 nav a { display: inline-flex; align-items: center; min-height: 46px; padding: .6rem 1rem; border-radius: .35rem; border: 1px solid #67777d; font-weight: 650 }
 nav a:first-child { background: #ffbd55; color: #10171c; border-color: #ffbd55 }
-
-.announcement { margin: 1.5rem 0; }
-.announcement figcaption { margin-bottom: .65rem; }
-.announcement audio { display: block; width: min(100%, 20rem); color-scheme: dark; }
