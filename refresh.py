@@ -57,14 +57,13 @@ def update_player(page, video):
     after = rest.partition(end)[2]
     indent = re.search(r'[ \t]*$', before).group()
     date = upload_date(video)
-    headline = 'A new Piccadilly line train on the move' if video_id == 'iB4RIkC8uR0' else title
     player = [
         start,
         f'<a class="photo" href="https://www.youtube.com/watch?v={video_id}" data-player="https://www.youtube-nocookie.com/embed/{video_id}" aria-label="Play {title}">',
         f'  <img src="https://i.ytimg.com/vi/{video_id}/hqdefault.jpg" alt="" fetchpriority="high">',
         '  <span class="tag">Latest recording</span></a>',
         '<div class="detail">',
-        f'  <div class="meta">{date}</div><h1 id="video-title">{headline}</h1>',
+        f'  <div class="meta">{date}</div><h1 id="video-title">{title}</h1>',
         '  <div class="actions">',
         f'    <a class="btn primary watch" href="https://www.youtube.com/watch?v={video_id}">▶ Watch recording</a>',
         '    <a class="btn" href="/map.html">Explore the map ↗</a>',

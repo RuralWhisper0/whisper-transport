@@ -213,3 +213,9 @@ button[hidden]{display:none}
   display:inline-flex;
   align-items:center}
 .section .head{align-items:center}
+
+.ig-caption { white-space: pre-line; overflow-wrap: anywhere; }
+.selected-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; }
+.selected-photos::before, .selected-photos li::before { display: none; }
+.selected-photos .ticket { padding: 3px; min-height: 0; }
+.selected-photos .ticket img { width: 100%; height: auto; }
