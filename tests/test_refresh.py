@@ -25,7 +25,7 @@ class RefreshTests(unittest.TestCase):
     def test_player(self):
         html = Path('docs/index.html').read_text()
         page = update_player(html, {'id':'00000000002','title':'A & "B" <test>'})
-        self.assertEqual(page.count('00000000002'), 2)
+        self.assertIn('vi/00000000002/hqdefault.jpg', page)
         self.assertEqual(page.count('A &amp; &quot;B&quot; &lt;test&gt;'), 2)
 
     def test_player_refresh_survives_formatting_and_repeated_builds(self):

@@ -56,18 +56,49 @@ def update_player(page, video):
     before, _, rest = page.partition(start)
     after = rest.partition(end)[2]
     indent = re.search(r'[ \t]*$', before).group()
+    date = upload_date(video)
+    headline = 'A new Piccadilly line train on the move' if video_id == 'iB4RIkC8uR0' else title
     player = [
         start,
-        f'<iframe class="player" title="{title}"',
-        f'  src="https://www.youtube-nocookie.com/embed/{video_id}"',
-        '  allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>',
-        f'<h3 id="video-title">{title}</h3>',
-        f'<a class="byline watch" href="https://www.youtube.com/watch?v={video_id}">',
-        '  Watch on YouTube',
-        '</a>',
+        f'<a class="photo" href="https://www.youtube.com/watch?v={video_id}" data-player="https://www.youtube-nocookie.com/embed/{video_id}" aria-label="Play {title}">',
+        f'  <img src="https://i.ytimg.com/vi/{video_id}/hqdefault.jpg" alt="" fetchpriority="high">',
+        '  <span class="tag">Latest recording</span></a>',
+        '<div class="detail">',
+        f'  <div class="meta">{date}</div><h1 id="video-title">{headline}</h1>',
+        '  <div class="actions">',
+        f'    <a class="btn primary watch" href="https://www.youtube.com/watch?v={video_id}">▶ Watch recording</a>',
+        '    <a class="btn" href="/map.html">Explore the map ↗</a>',
+        '  </div>',
+        '</div>',
         end,
     ]
     return before + ('\n' + indent).join(player) + after
+
+
+def upload_date(video):
+    try:
+        day = datetime.fromisoformat(video['published'].replace('Z', '+00:00')).date()
+    except (KeyError, ValueError):
+        return ''
+    return f'<time datetime="{day.isoformat()}">{day.day} {day:%b %Y}</time>'
+
+
+def update_homepage(page, videos):
+    page = update_player(page, videos[0])
+    tiles = []
+    for video in videos[1:4]:
+        vid = video['id']
+        if not re.fullmatch(r'[A-Za-z0-9_-]{11}', vid):
+            raise ValueError('Invalid YouTube video ID')
+        tiles.append(
+            f'<li><a class="ticket" href="/recordings/{vid}.html">'
+            f'<img src="https://i.ytimg.com/vi/{vid}/mqdefault.jpg" alt="" loading="lazy">'
+            f'<div>{upload_date(video)}<h3>{escape(video["title"])}</h3></div></a></li>'
+        )
+    return re.sub(r'<!-- video-trail -->.*?<!-- /video-trail -->',
+                  lambda _: '<!-- video-trail -->\n' + '\n'.join(tiles) + '\n<!-- /video-trail -->',
+                  page, flags=re.S)
+
 
 
 def reconcile(videos, snapshot, now):
@@ -128,7 +159,7 @@ def main():
     snapshot = json.loads((docs / 'videos.json').read_text(encoding='utf-8'))
     videos = reconcile(videos, snapshot, datetime.now(timezone.utc))
     page = docs / 'index.html'
-    page.write_text(update_player(page.read_text(encoding='utf-8'), videos[0]), encoding='utf-8')
+    page.write_text(update_homepage(page.read_text(encoding='utf-8'), videos), encoding='utf-8')
     print('Latest YouTube upload:', videos[0]['id'])
     data = build(seed, previous, videos)
     write(data, docs)

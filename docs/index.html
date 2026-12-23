@@ -15,7 +15,7 @@
     <meta property="og:image:alt" content="Two trains beneath a glass station roof">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="./favicon.svg">
-    <link rel="stylesheet" href="./styles/site.css">
+    <link rel="stylesheet" href="./styles/homepage.css">
     <link rel="stylesheet" href="./styles/winter.css">
     <script src="./scripts/home.js" defer></script>
     <script src="./scripts/videos.js" defer></script>
@@ -46,74 +46,65 @@
     </header>
     <main id="content">
 
-      <section class="cover" data-nosnippet>
-        <img class="coverPhoto" width="1536" height="864" fetchpriority="high" src="./railway.webp" alt="Two trains beneath a glass station roof">
-        <div class="shade" aria-hidden="true">
+      <p class="welcome"><span id="welcome">Welcome</span> · UK transport photos &amp; videos</p>
+      <section class="hero cover" id="youtube">
+        <!-- latest-upload -->
+        <a class="photo" href="https://www.youtube.com/watch?v=iB4RIkC8uR0" data-player="https://www.youtube-nocookie.com/embed/iB4RIkC8uR0" aria-label="Play TfL Piccadilly 2024 stock number48006 getting dragged to its new home">
+          <img src="https://i.ytimg.com/vi/iB4RIkC8uR0/hqdefault.jpg" alt="" fetchpriority="high">
+          <span class="tag">Latest recording</span></a>
+        <div class="detail">
+          <div class="meta"><time datetime="2026-12-16">16 Dec 2026</time></div><h1 id="video-title">A new Piccadilly line train on the move</h1>
+          <div class="actions">
+            <a class="btn primary watch" href="https://www.youtube.com/watch?v=iB4RIkC8uR0">▶ Watch recording</a>
+            <a class="btn" href="/map.html">Explore the map ↗</a>
+          </div>
         </div>
-        <div class="coverText">
-          <p>TRANSPORT PHOTOS &amp; VIDEOS</p>
-          <h1>Whisper<br><em>Transport.</em></h1>
-          <span id="welcome">Welcome</span>
-        </div>
+        <!-- /latest-upload -->
       </section>
+      <section class="section" id="other-videos">
+        <div class="head"><h2>Explore other videos</h2><a href="/recordings/">All videos ↗</a></div>
+        <ol class="trail" id="video-trail"><!-- video-trail -->
+<li><a class="ticket" href="/recordings/n_V1ulFgnGM.html"><img src="https://i.ytimg.com/vi/n_V1ulFgnGM/mqdefault.jpg" alt="" loading="lazy"><div><time datetime="2026-12-12">12 Dec 2026</time><h3>Mayflower puffs past Imperial Wharf</h3></div></a></li>
+<li><a class="ticket" href="/recordings/44NTkwi09Hw.html"><img src="https://i.ytimg.com/vi/44NTkwi09Hw/mqdefault.jpg" alt="" loading="lazy"><div><time datetime="2026-12-04">4 Dec 2026</time><h3>Class 47 gives some tones with LMS Black 5 on the back</h3></div></a></li>
+<li><a class="ticket" href="/recordings/seS2axUF1OY.html"><img src="https://i.ytimg.com/vi/seS2axUF1OY/mqdefault.jpg" alt="" loading="lazy"><div><time datetime="2026-11-18">18 Nov 2026</time><h3>HMS Prince of Wales arrives back home</h3></div></a></li>
+<!-- /video-trail --></ol>
+      </section>
+      <section class="section" id="posts">
+        <div class="head"><h2>Explore photos</h2><a href="https://www.instagram.com/whisper_transport/">Instagram ↗</a></div>
+        <ol class="trail photos">
+ <li>
+  <figure class="ticket">
+   <img alt="" height="209" loading="lazy" src="/photos/steam-approach.webp" width="209"/>
+   <figcaption>
+    Steam train on the approach
+   </figcaption>
+  </figure>
+ </li>
+ <li>
+  <figure class="ticket">
+   <img alt="" height="209" loading="lazy" src="/photos/steam-trackside.webp" width="209"/>
+   <figcaption>
+    Steam locomotive at track level
+   </figcaption>
+  </figure>
+ </li>
+ <li>
+  <figure class="ticket">
+   <img alt="" height="209" loading="lazy" src="/photos/airport-train.webp" width="209"/>
+   <figcaption>
+    British Airways-liveried train at the platform
+   </figcaption>
+  </figure>
+ </li>
+</ol>
 
+      </section>
       <form class="finder" role="search" action="/recordings/">
         <input name="q" aria-label="Search recordings" type="search" placeholder="Place, train class or ship">
         <button>Search</button>
       </form>
-
-      <section id="youtube">
-        <div class="sectionHead">
-          <h2><svg aria-hidden="true" viewBox="0 0 28 20" class="youtube-logo"><path fill="#ff0033" d="M27.4 3.1A3.5 3.5 0 0 0 25 .6C22.8 0 14 0 14 0S5.2 0 3 .6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9A3.5 3.5 0 0 0 3 19.4c2.2.6 11 .6 11 .6s8.8 0 11-.6a3.5 3.5 0 0 0 2.4-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9Z"/><path fill="white" d="m11.2 14.3 7.3-4.3-7.3-4.3z"/></svg>YouTube<span>.</span></h2>
-          <a class="byline" href="https://www.youtube.com/@Whisper_Transport">View channel</a>
-        </div>
-        <a class="map-invite" href="./map.html">
-          <div>
-            <p class="map-kicker">Recording map</p>
-            <h3>Where I’ve been</h3>
-            <p>Pick a pin to see what I recorded there, from steam trains at the platform to ships leaving Portsmouth Harbour.</p>
-            <span>Explore the recording map</span>
-          </div>
-          <img src="./map-overview.svg" loading="lazy" decoding="async" alt="" width="420" height="245">
-        </a>
-        <h3>Recently uploaded</h3>
-        <div class="videoLayout" data-nosnippet>
-          <div>
-            <!-- latest-upload -->
-            <iframe class="player" title="Mayflower puffs past Imperial Wharf"
-              src="https://www.youtube-nocookie.com/embed/n_V1ulFgnGM"
-              allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            <h3 id="video-title">Mayflower puffs past Imperial Wharf</h3>
-            <a class="byline watch" href="https://www.youtube.com/watch?v=n_V1ulFgnGM">
-              Watch on YouTube
-            </a>
-            <!-- /latest-upload -->
-            <a class="byline" id="details" href="/recordings/">Related recordings →</a>
-          </div>
-          <div class="uploads" role="group" aria-label="Recent uploads">
-          </div>
-        </div>
-      </section>
-
-      <section id="posts">
-        <div class="sectionHead">
-          <h2>Instagram<span>.</span></h2>
-        </div>
-        <div class="embeds">
-          <article>
-            <div class="cardHead">
-              <img src="./instagram-avatar.webp" width="29" height="29" alt="">
-              <strong>@whisper_transport</strong>
-            </div>
-            <a class="source" href="https://www.instagram.com/whisper_transport/">Open on Instagram</a>
-          </article>
-        </div>
-      </section>
-
-      <section id="recommended-sites">
-        <div class="sectionHead">
-          <h2>Recommended Sites<span>.</span></h2>
-        </div>
+      <details id="recommended-sites">
+        <summary>Recommended sites</summary>
         <ul class="site-links">
           <li><a href="https://www.opentraintimes.com/maps"><strong>OpenTrainTimes</strong><span>Live track diagrams showing train positions across the routes covered.</span></a></li>
           <li><a href="https://trainlogger.co.uk/"><strong>trainlogger</strong><span>A trainspotting logbook for recording sightings and photographs.</span></a></li>
@@ -121,7 +112,7 @@
           <li><a href="https://www.realtimetrains.co.uk/"><strong>Realtime Trains</strong><span>Train schedules with planned and actual arrival, departure and passing times.</span></a></li>
           <li><a href="https://viaduct.world/"><strong>Viaduct</strong><span>A travel log for keeping track of places visited.</span></a></li>
         </ul>
-      </section>
+      </details>
     </main>
     <footer>
       <strong>Whisper Transport</strong>

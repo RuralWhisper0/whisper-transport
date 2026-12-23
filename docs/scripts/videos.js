@@ -1,68 +1,46 @@
-const refreshInterval = 5 * 60 * 1000;
-const list = document.querySelector('#youtube .uploads');
-const player = document.querySelector('#youtube .player');
-const playerTitle = document.querySelector('#video-title');
-const playerLink = document.querySelector('#youtube .videoLayout .watch');
-let selected;
-let lastFeed;
+const feature = document.querySelector('#youtube');
+const trail = document.querySelector('#video-trail');
 
-function play(video) {
-  const url = 'https://www.youtube-nocookie.com/embed/' + video.id;
-  if (player.src !== url) player.src = url;
-  document.querySelector('#details').href = '/recordings/' + video.id + '.html';
-  player.title = video.title;
-  playerTitle.textContent = video.title;
-  playerLink.href = 'https://www.youtube.com/watch?v=' + video.id;
-  for (const button of list.children) button.setAttribute('aria-pressed', String(button.dataset.id === video.id));
-}
-let refreshing = false;
+feature.addEventListener('click', event => {
+  const link = event.target.closest('.photo, .watch');
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const poster = feature.querySelector('.photo');
+  if (!poster) return;
+  event.preventDefault();
+  const frame = document.createElement('iframe');
+  frame.title = feature.querySelector('h1').textContent;
+  frame.src = poster.dataset.player + '?autoplay=1';
+  frame.allow = 'autoplay; fullscreen';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  poster.replaceWith(frame);
+  frame.focus();
+});
 
-async function refresh() {
-  if (refreshing) return;
-  refreshing = true;
+// Refresh the two feed sections together without interrupting an active player.
+let fetching = false;
+async function refreshUploads() {
+  if (document.hidden || fetching || feature.querySelector('iframe')) return;
+  fetching = true;
   try {
-    const response = await fetch('./videos.json?t=' + Math.floor(Date.now() / refreshInterval), {
-      cache: 'no-store'
-    });
-    if (!response.ok) throw new Error('Upload list unavailable');
-    const videos = await response.json();
-    const data = JSON.stringify(videos);
-    if (!Array.isArray(videos) || !videos.length || videos.some(v => !/^[a-zA-Z0-9_-]{11}$/.test(v.id) || !v.title)) throw new Error('No uploads');
-    if (data === lastFeed) return;
-    const buttons = videos.map(video => {
-      const button = document.createElement('button');
-      button.dataset.id = video.id;
-      const photo = document.createElement('img');
-      photo.width = 320;
-      photo.height = 180;
-      photo.decoding = 'async';
-      photo.onerror = () => { photo.remove(); };
-      photo.src = 'https://i.ytimg.com/vi/' + video.id + '/mqdefault.jpg';
-      photo.alt = '';
-      photo.loading = 'lazy';
-      button.append(photo, document.createTextNode(video.title));
-      button.onclick = () => {
-        selected = video;
-        play(video);
-      };
-      return button;
-    });
-    list.replaceChildren(...buttons);
-    play(selected || videos[0]);
-    lastFeed = data;
-  } catch {
-    if (!lastFeed) {
-      list.textContent = 'Recent uploads could not load. Use View channel to see the full list.';
+    const response = await fetch('./', {cache: 'no-cache'});
+    if (!response.ok) return;
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const next = page.querySelector('#youtube .photo');
+    const current = feature.querySelector('.photo');
+    const nextTrail = page.querySelector('#video-trail');
+    if (!current || !next || !nextTrail) return;
+    if (current.outerHTML !== next.outerHTML || trail.innerHTML !== nextTrail.innerHTML) {
+      current.replaceWith(next);
+      feature.querySelector('.detail').replaceWith(page.querySelector('#youtube .detail'));
+      trail.replaceChildren(...nextTrail.children);
     }
+  } catch {
+    // The server-rendered upload list remains usable offline.
   } finally {
-    refreshing = false;
+    fetching = false;
   }
 }
-refresh();
-window.addEventListener('online', refresh);
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) refresh();
-});
-setInterval(() => {
-  if (!document.hidden) refresh();
-}, refreshInterval);
+window.addEventListener('online', refreshUploads);
+document.addEventListener('visibilitychange', refreshUploads);
+setInterval(refreshUploads, 5 * 60 * 1000);

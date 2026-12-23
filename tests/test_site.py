@@ -1,12 +1,13 @@
 """Check published paths without fetching embeds or third-party services."""
 
+import json
 import re
 import unittest
 import shutil
 import tempfile
 from xml.etree import ElementTree
 from locations import SITE, render_locations
-from recording_map import seed_data
+from recording_map import build, seed_data
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -42,7 +43,8 @@ class SiteTests(unittest.TestCase):
         for generated in ('locations', 'recordings'):
             if (cls.root / generated).exists():
                 shutil.rmtree(cls.root / generated)
-        cls.data = seed_data()
+        seed = seed_data()
+        cls.data = build(seed, seed, json.loads((DOCS / 'videos.json').read_text()))
         render_locations(cls.data, cls.root)
         cls.pages = {path: Page(path) for path in cls.root.rglob('*.html')}
 

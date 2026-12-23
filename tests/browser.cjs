@@ -29,7 +29,8 @@ async function test(engine, width) {
       assert.deepEqual(report.issues.filter(v => ['serious','critical'].includes(v[1])), []);
     }
     await page.goto(origin + '/');
-    await page.locator('.uploads button').first().waitFor();
+    await page.locator('#video-trail .ticket').first().waitFor();
+    assert.equal(await page.locator('#posts .ticket').count(), 3);
     await audit();
     if (width < 960) {
       await page.click('#menu');
