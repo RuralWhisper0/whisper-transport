@@ -30,6 +30,8 @@ async function refreshUploads() {
     const current = feature.querySelector('.photo');
     const nextTrail = page.querySelector('#video-trail');
     if (!current || !next || !nextTrail) return;
+    const greeting = next.querySelector('#welcome');
+    if (greeting) greeting.textContent = current.querySelector('#welcome')?.textContent || 'Welcome';
     if (current.outerHTML !== next.outerHTML || trail.innerHTML !== nextTrail.innerHTML) {
       current.replaceWith(next);
       feature.querySelector('.detail').replaceWith(page.querySelector('#youtube .detail'));

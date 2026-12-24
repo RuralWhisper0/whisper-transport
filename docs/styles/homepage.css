@@ -219,3 +219,27 @@ button[hidden]{display:none}
 .selected-photos::before, .selected-photos li::before { display: none; }
 .selected-photos .ticket { padding: 3px; min-height: 0; }
 .selected-photos .ticket img { width: 100%; height: auto; }
+
+.brand{font-weight:530}
+.hero{border:0;background:transparent}
+.photo{border-radius:10px;overflow:hidden}
+.photo:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(5,12,15,.84));pointer-events:none}
+.photo img{height:clamp(225px,35vw,395px)}
+.greeting-panel{position:absolute;z-index:1;bottom:clamp(18px,3vw,34px);left:clamp(18px,3vw,34px);display:grid;gap:2px;color:white}
+.greeting-panel #welcome{font:normal clamp(33px,5vw,54px)/1.02 Georgia,serif;letter-spacing:-.035em}
+.greeting-panel small{font-size:.84rem;letter-spacing:.015em}
+.detail{padding:18px 2px 20px;border-bottom:1px solid #35434a}
+.meta{font-size:.76rem;letter-spacing:.025em;text-transform:none;font-weight:450}
+.meta time{font-weight:400}
+h1{font-size:clamp(1.45rem,3.5vw,2.45rem);max-width:42ch;line-height:1.21;font-weight:450;letter-spacing:-.032em;margin:8px 0 17px}
+h2{font-weight:450;letter-spacing:-.035em}
+.ticket h3,.btn,button,strong{font-weight:450}
+.ticket{background:transparent;border:0;padding:6px 0}
+.selected-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;gap:9px}
+.selected-photos:before,.selected-photos li:before{display:none}
+.selected-photos .ticket{min-height:0;padding:0}
+.selected-photos .ticket img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px}
+.btn{border-radius:5px}
+.primary{color:#10171b;background:#f7c777}
+.head{margin-bottom:9px}
+.section{margin-top:24px}
