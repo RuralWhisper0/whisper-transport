@@ -29,6 +29,21 @@ async function test(engine, width) {
       assert.deepEqual(report.issues.filter(v => ['serious','critical'].includes(v[1])), []);
     }
     await page.goto(origin + '/');
+    if (width <= 650) {
+      const sizes = await page.evaluate(() => {
+        const hero = document.querySelector('#youtube');
+        const title = document.querySelector('#video-title');
+        const festive = document.body.classList.contains('festive');
+        const measure = () => [getComputedStyle(title).fontSize, hero.offsetHeight];
+        document.body.classList.remove('festive');
+        const ordinary = measure();
+        document.body.classList.add('festive');
+        const december = measure();
+        document.body.classList.toggle('festive', festive);
+        return { ordinary, december };
+      });
+      assert.deepEqual(sizes.december, sizes.ordinary);
+    }
     await page.locator('#video-trail .ticket').first().waitFor();
     assert.equal(await page.locator('#posts .ticket').count(), 3);
     await audit();

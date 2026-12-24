@@ -125,17 +125,11 @@
     display: none;
   }
 
-  .festive .cover {
-    min-height: clamp(390px,110vw,442px);
-  }
 
   .festive .coverText {
     padding-top: 106px;
   }
 
-  .festive h1 {
-    font-size: clamp(42px,14.5vw,62px);
-  }
 
   .festive .sectionHead h2 {
     font-size: clamp(26px,8.5vw,38px);
