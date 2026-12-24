@@ -243,3 +243,13 @@ h2{font-weight:450;letter-spacing:-.035em}
 .primary{color:#10171b;background:#f7c777}
 .head{margin-bottom:9px}
 .section{margin-top:24px}
+
+@media (max-width: 650px) {
+  .hero .photo img { height: clamp(116px, 16svh, 150px); }
+  .greeting-panel { left: 14px; bottom: 12px; }
+  .greeting-panel #welcome { font-size: 1.375rem; }
+  .greeting-panel small { font-size: .75rem; }
+  .hero .detail { padding: 12px 2px; }
+  .hero h1 { font-size: 1.125rem; line-height: 1.25; margin: 5px 0 10px; }
+  .hero .btn { padding-inline: 10px; min-height: 44px; }
+}
