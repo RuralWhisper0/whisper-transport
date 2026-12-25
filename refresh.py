@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 from html import escape
+from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 import hashlib
 import json
 import os
@@ -42,7 +44,7 @@ def latest_uploads(url):
     return videos
 
 
-def update_player(page, video):
+def update_player(page, video, places=()):
     """Replace only the marked player, preserving the surrounding homepage."""
     start = '<!-- latest-upload -->'
     end = '<!-- /latest-upload -->'
@@ -56,17 +58,22 @@ def update_player(page, video):
     before, _, rest = page.partition(start)
     after = rest.partition(end)[2]
     indent = re.search(r'[ \t]*$', before).group()
-    date = upload_date(video)
+    date = upload_date(video, prefix="Uploaded ") or "Latest recording"
+    place = next((p['name'] for p in places if video_id in p['ids']), None)
+    map_url = '/map.html'
+    if place:
+        map_url += '?' + escape(urlencode({'place': place, 'video': video_id}))
+    map_label = 'See on map' if place else 'Explore the map'
     player = [
         start,
         f'<a class="photo" href="https://www.youtube.com/watch?v={video_id}" data-player="https://www.youtube-nocookie.com/embed/{video_id}" aria-label="Play {title}">',
         f'  <img src="https://i.ytimg.com/vi/{video_id}/hqdefault.jpg" alt="" fetchpriority="high">',
         '  <span class="greeting-panel"><span id="welcome">Welcome</span><small>UK transport photos &amp; videos</small></span></a>',
         '<div class="detail">',
-        f'  <div class="meta">Latest recording {date}</div><h1 id="video-title">{title}</h1>',
+        f'  <div class="meta">{date}</div><h1 id="video-title">{title}</h1>',
         '  <div class="actions">',
         f'    <a class="btn primary watch" href="https://www.youtube.com/watch?v={video_id}">▶ Watch recording</a>',
-        '    <a class="btn" href="/map.html">Explore the map ↗</a>',
+        f'    <a class="btn" href="{map_url}">{map_label} ↗</a>',
         '  </div>',
         '</div>',
         end,
@@ -74,16 +81,16 @@ def update_player(page, video):
     return before + ('\n' + indent).join(player) + after
 
 
-def upload_date(video):
+def upload_date(video, prefix=''):
     try:
-        day = datetime.fromisoformat(video['published'].replace('Z', '+00:00')).date()
+        day = datetime.fromisoformat(video['published'].replace('Z', '+00:00')).astimezone(ZoneInfo('Europe/London')).date()
     except (KeyError, ValueError):
         return ''
-    return f'<time datetime="{day.isoformat()}">{day.day} {day:%b %Y}</time>'
+    return f'<time datetime="{day.isoformat()}">{prefix}{day.day} {day:%b %Y}</time>'
 
 
-def update_homepage(page, videos):
-    page = update_player(page, videos[0])
+def update_homepage(page, videos, places=()):
+    page = update_player(page, videos[0], places)
     tiles = []
     for video in videos[1:4]:
         vid = video['id']
@@ -158,9 +165,14 @@ def main():
     snapshot = json.loads((docs / 'videos.json').read_text(encoding='utf-8'))
     videos = reconcile(videos, snapshot, datetime.now(timezone.utc))
     page = docs / 'index.html'
-    page.write_text(update_homepage(page.read_text(encoding='utf-8'), videos), encoding='utf-8')
-    print('Latest YouTube upload:', videos[0]['id'])
     data = build(seed, previous, videos)
+    html = update_homepage(page.read_text(encoding='utf-8'), videos, data['places'])
+    sections = html.split('<!-- latest-upload -->', 1)[1].split('<!-- /video-trail -->', 1)[0]
+    revision = hashlib.sha256(sections.encode()).hexdigest()[:16]
+    html = re.sub(r'id="youtube"(?: data-revision="[^"]*")?', f'id="youtube" data-revision="{revision}"', html, count=1)
+    page.write_text(html, encoding='utf-8')
+    (docs / 'homepage-feed.json').write_text(json.dumps({'revision': revision}), encoding='utf-8')
+    print('Latest YouTube upload:', videos[0]['id'])
     write(data, docs)
     render_locations(data, docs)
     version_assets(docs)

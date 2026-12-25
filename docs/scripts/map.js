@@ -22,12 +22,21 @@ L.geoJSON(coastlines, {
 const detailPane = map.createPane('streetDetail');
 detailPane.style.zIndex = 420;
 detailPane.style.pointerEvents = 'none';
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+const streetTiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   pane: 'streetDetail',
   minZoom: 8,
   maxZoom: 13,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
 }).addTo(map);
+const tileNotice = document.querySelector('#tile-notice');
+let failedTile = false;
+streetTiles.on('loading', () => { failedTile = false; });
+streetTiles.on('tileerror', () => {
+  failedTile = true;
+  tileNotice.hidden = map.getZoom() < 8;
+});
+streetTiles.on('load', () => { tileNotice.hidden = !failedTile || map.getZoom() < 8; });
+map.on('zoomend', () => { if (map.getZoom() < 8) tileNotice.hidden = true; });
 const select = document.querySelector('#location');
 const points = places.map(place => [place.lat, place.lon]);
 const bounds = L.latLngBounds(points);

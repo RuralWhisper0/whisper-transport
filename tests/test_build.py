@@ -42,6 +42,10 @@ class BuildTests(unittest.TestCase):
                 os.chdir(previous)
             first = json.loads((docs / 'videos.json').read_text(encoding='utf-8'))[0]
             self.assertEqual(first['id'], 'TEST0000001')
+            page = (docs / 'index.html').read_text()
+            revision = json.loads((docs / 'homepage-feed.json').read_text())['revision']
+            self.assertIn(f'data-revision="{revision}"', page)
+            self.assertIn('place=Hampden+Park&amp;video=TEST0000001', page)
             for name in ('index.html', 'places.js', 'recording-archive.json',
                          'locations/hampden-park.html'):
                 self.assertIn(first['id'], (docs / name).read_text(encoding='utf-8'), name)

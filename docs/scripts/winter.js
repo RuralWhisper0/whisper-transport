@@ -126,21 +126,39 @@
   function updateWinter() {
     clearTimeout(timer);
     const now = new Date();
-    // Both UK seasonal boundaries (1 December and 1 January) fall in GMT.
-    const december = now.getUTCMonth() === 11;
-    const nextBoundary = december ? Date.UTC(now.getUTCFullYear() + 1, 0, 1) : Date.UTC(now.getUTCFullYear(), 11, 1);
-    timer = setTimeout(updateWinter, Math.min(nextBoundary - now.getTime(), 86400000));
-    decorate(december);
-    if (!december || motion.matches || document.hidden) {
-      layer?.remove();
-      layer = null;
-      return;
-    }
-    if (layer) return;
+    // The December and January changeovers both fall in UK winter time (GMT).
+    const month = now.getUTCMonth();
+    const day = now.getUTCDate();
+    const midnight = Date.UTC(now.getUTCFullYear(), month, day + 1);
+    timer = setTimeout(updateWinter, midnight - now.getTime());
+    decorate(month === 11 && day < 31);
+    let effect = month === 11 ? 'seasonal-snow' : '';
+    if (month === 0 && day === 1) effect = 'seasonal-fireworks';
+    if (motion.matches || document.hidden) effect = '';
+    if (layer?.className === effect) return;
+    layer?.remove();
+    layer = null;
+    if (!effect) return;
     layer = document.createElement('div');
-    layer.className = 'seasonal-snow';
+    layer.className = effect;
     layer.setAttribute('aria-hidden', 'true');
     document.body.append(layer);
+    if (effect === 'seasonal-fireworks') {
+      for (const [left, top, delay, colour] of [
+        [18, 23, 0, '#ffd075'], [76, 17, 3, '#a3d5e2'], [56, 31, 6, '#edada0']
+      ]) {
+        const burst = document.createElement('span');
+        Object.assign(burst.style, {left: left + '%', top: top + '%', color: colour});
+        burst.style.setProperty('--delay', delay + 's');
+        for (let ray = 0; ray < 12; ray++) {
+          const spark = document.createElement('i');
+          spark.style.setProperty('--angle', ray * 30 + 'deg');
+          burst.append(spark);
+        }
+        layer.append(burst);
+      }
+      return;
+    }
     const count = Math.min(96, Math.max(36, Math.round(innerWidth / 13)));
     for (let i = 0; i < count; i++) {
       const flake = document.createElement('i');
