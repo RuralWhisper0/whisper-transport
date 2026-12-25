@@ -119,71 +119,121 @@
     } else track.classList.add('passing');
   }
 
-  // Snowfall is independent of the static decorations.
-  let layer;
-  let timer;
+  let snow;
+  let sky;
+  let seasonTimer;
+  let burstTimer;
+  let phase = '';
+  let sequence = 0;
 
-  function updateWinter() {
-    clearTimeout(timer);
-    const now = new Date();
-    // The December and January changeovers both fall in UK winter time (GMT).
-    const month = now.getUTCMonth();
-    const day = now.getUTCDate();
-    const midnight = Date.UTC(now.getUTCFullYear(), month, day + 1);
-    timer = setTimeout(updateWinter, midnight - now.getTime());
-    decorate(month === 11 && day < 31);
-    let effect = month === 11 ? 'seasonal-snow' : '';
-    if (month === 0 && day === 1) effect = 'seasonal-fireworks';
-    if (motion.matches || document.hidden) effect = '';
-    if (layer?.className === effect) return;
-    layer?.remove();
-    layer = null;
-    if (!effect) return;
-    layer = document.createElement('div');
-    layer.className = effect;
+  function makeLayer(name) {
+    const layer = document.createElement('div');
+    layer.className = name;
     layer.setAttribute('aria-hidden', 'true');
     document.body.append(layer);
-    if (effect === 'seasonal-fireworks') {
-      for (const [left, top, delay, colour] of [
-        [18, 23, 0, '#ffd075'], [76, 17, 3, '#a3d5e2'], [56, 31, 6, '#edada0']
-      ]) {
-        const burst = document.createElement('span');
-        Object.assign(burst.style, {left: left + '%', top: top + '%', color: colour});
-        burst.style.setProperty('--delay', delay + 's');
-        for (let ray = 0; ray < 12; ray++) {
-          const spark = document.createElement('i');
-          spark.style.setProperty('--angle', ray * 30 + 'deg');
-          burst.append(spark);
-        }
-        layer.append(burst);
-      }
+    return layer;
+  }
+
+  function updateSnow(density) {
+    if (!density) {
+      snow?.remove();
+      snow = null;
       return;
     }
-    const count = Math.min(96, Math.max(36, Math.round(innerWidth / 13)));
-    for (let i = 0; i < count; i++) {
+    if (!snow) snow = makeLayer('seasonal-snow');
+    const count = Math.ceil(Math.min(96, Math.max(36, innerWidth / 13)) * density);
+    while (snow.childElementCount > count) snow.lastChild.remove();
+    while (snow.childElementCount < count) {
       const flake = document.createElement('i');
       const size = 1.3 + Math.random() ** 2 * 5;
       const duration = 19000 - size * 1800 + Math.random() * 1500;
       const drift = Math.round(Math.random() * 64 - 32);
       Object.assign(flake.style, {
-        left: Math.random() * 100 + '%',
-        width: size + 'px',
-        height: size + 'px',
+        left: Math.random() * 100 + '%', width: size + 'px', height: size + 'px',
         opacity: String(0.23 + size * 0.08)
       });
-      layer.append(flake);
-      flake.animate([{
-        transform: 'translate(0,0)'
-      }, {
-        transform: 'translate(' + drift + 'px,50vh)'
-      }, {
-        transform: 'translate(' + drift / 2 + 'px,calc(100vh + 12px))'
-      }], {
-        duration,
-        iterations: Infinity,
-        delay: -Math.random() * duration
-      });
+      snow.append(flake);
+      flake.animate([
+        {transform: 'translate(0,0)'},
+        {transform: 'translate(' + drift + 'px,50vh)'},
+        {transform: 'translate(' + drift / 2 + 'px,calc(100vh + 12px))'}
+      ], {duration, iterations: Infinity, delay: -Math.random() * duration});
     }
+  }
+
+  function firework(kind) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '-86 -76 172 162');
+    svg.setAttribute('class', 'burst ' + kind);
+    svg.style.left = (22 + Math.random() * 56) + '%';
+    svg.style.top = (18 + Math.random() * 24) + '%';
+    svg.style.color = kind === 'starburst' ? (sequence % 2 ? '#abdfff' : '#ffb6c5') : '#ffce79';
+    const count = kind === 'willow' ? 17 : 14;
+    svg.innerHTML = repeat(count, i => {
+      const angle = i * Math.PI * 2 / count;
+      const x = Math.sin(angle);
+      const y = Math.cos(angle);
+      if (kind === 'ring') return dot(x * 55, y * 55, 2.4, 'currentColor');
+      if (kind === 'starburst') {
+        const length = i % 2 ? 45 : 64;
+        return '<path pathLength="100" d="M0 0 L' + x * length + ' ' + y * length + '"/>';
+      }
+      // Wider branches droop at the edges, with shorter trails in the centre.
+      const spread = (i / (count - 1) - .5) * 2;
+      const tip = spread * 69;
+      const height = 45 + (1 - Math.abs(spread)) * 39;
+      return '<path pathLength="100" d="M0 0 Q' + tip + ' ' + -height +
+        ' ' + tip * 1.04 + ' ' + (22 + 33 * Math.abs(spread)) + '"/>';
+    });
+    sky.replaceChildren(svg);
+  }
+
+  function launch() {
+    const now = new Date();
+    const mix = phase === 'eve' ? (now.getTime() - Date.UTC(now.getUTCFullYear(), 11, 31, 21)) / 10800000 : 1;
+    const shapes = phase === 'eve' ? ['starburst', 'ring', 'starburst'] : ['willow', 'starburst', 'ring'];
+    const kind = mix < .4 ? 'starburst' : shapes[sequence % shapes.length];
+    firework(kind);
+    sequence++;
+    burstTimer = setTimeout(launch, 22000 - 15000 * mix);
+  }
+
+  function updateWinter() {
+    clearTimeout(seasonTimer);
+    const now = new Date();
+    const year = now.getUTCFullYear();
+    const month = now.getUTCMonth();
+    const day = now.getUTCDate();
+    const nextDay = Date.UTC(year, month, day + 1);
+    const start = Date.UTC(year, 11, 31, 21);
+    const midnight = Date.UTC(year, 0, 1);
+    const eve = month === 11 && day === 31 && now >= start;
+    const newYear = month === 0 && day === 1;
+    decorate(month === 11 && day < 31);
+    let nextCheck = month === 11 && day === 31 && !eve ? start : nextDay;
+    let density = month === 11 ? 1 : 0;
+    if (eve) {
+      density = 1 - .88 * ((now - start) / 10800000);
+      nextCheck = Math.min(nextDay, now.getTime() + 60000);
+    } else if (newYear && now - midnight < 12000) {
+      density = .12 * (1 - (now - midnight) / 12000);
+      nextCheck = Math.min(midnight + 12000, now.getTime() + 1000);
+    }
+    const animate = !motion.matches && !document.hidden;
+    updateSnow(animate ? density : 0);
+    const nextPhase = animate && (eve || newYear) ? (eve ? 'eve' : 'new-year') : '';
+    if (nextPhase !== phase) {
+      clearTimeout(burstTimer);
+      sky?.remove();
+      sky = null;
+      phase = nextPhase;
+      sequence = 0;
+      if (phase) {
+        sky = makeLayer('seasonal-fireworks');
+        launch();
+      }
+    }
+    seasonTimer = setTimeout(updateWinter, Math.max(1, nextCheck - Date.now()));
   }
   motion.addEventListener('change', updateWinter);
   document.addEventListener('visibilitychange', updateWinter);
