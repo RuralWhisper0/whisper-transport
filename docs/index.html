@@ -30,9 +30,11 @@
     <a class="skip" href="#content">Skip to content</a>
     <aside id="christmas-card" hidden aria-label="Christmas greeting">
       <button type="button" aria-label="Dismiss Christmas greeting">×</button>
-      <div class="christmas-stars" aria-hidden="true">✦　✧　✦</div>
+      <div class="christmas-stars" aria-hidden="true"><span>✦</span>　✧　<span>✦</span></div>
+      <p class="christmas-service">The Christmas Day Special</p>
       <p class="christmas-wish">Merry Christmas!</p>
-      <p class="christmas-from">From Whisper Transport</p>
+      <p class="christmas-message">All aboard for the North Pole! Next stop, Christmas dinner. If you hear sleigh bells at the level crossing, give Santa a wave.</p>
+      <p class="christmas-from">Thanks for coming along for the ride.<br>Whisper Transport</p>
     </aside>
     <script>
       (() => {
@@ -40,7 +42,7 @@
         const today = new Date();
         // Christmas Day in the UK falls entirely in GMT.
         if (today.getUTCMonth() !== 11 || today.getUTCDate() !== 25) return;
-        const key = 'wt-christmas-greeting-' + today.getUTCFullYear();
+        const key = 'wt-christmas-special-' + today.getUTCFullYear();
         try {
           if (sessionStorage.getItem(key)) return;
           sessionStorage.setItem(key, 'seen');
@@ -52,7 +54,7 @@
           document.removeEventListener('keydown', onKey);
         };
         const onKey = event => { if (event.key === 'Escape') dismiss(); };
-        const timer = setTimeout(dismiss, 5000);
+        const timer = setTimeout(dismiss, 12000);
         card.querySelector('button').addEventListener('click', dismiss, { once: true });
         document.addEventListener('keydown', onKey);
         window.addEventListener('pagehide', dismiss, { once: true });

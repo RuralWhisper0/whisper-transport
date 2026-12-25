@@ -261,7 +261,9 @@
   transform: translateX(-50%);
   box-sizing: border-box;
   width: min(32rem, calc(100% - 24px));
-  padding: 1.5rem 2.5rem 1.35rem;
+  padding: 1.2rem clamp(1.25rem, 5vw, 2.6rem) 1.1rem;
+  max-height: calc(100svh - 2rem);
+  overflow-y: auto;
   text-align: center;
   color: #fff8df;
   border: 2px solid #ffdb9c;
@@ -294,8 +296,26 @@
   color: #fff8df;
 }
 .christmas-stars { color: #ffd790; font-size: 1rem; }
-.christmas-wish { margin: .3rem 0; font: italic 600 clamp(1.9rem, 8vw, 3.5rem)/1.12 Georgia, serif; }
-.christmas-from { margin: 0; font-size: .9rem; }
+.christmas-wish { margin: .3rem 0; font: italic 600 clamp(2.2rem, 9vw, 4rem)/1.12 Georgia, serif; }
+.christmas-service {
+  margin: .4rem 0;
+  color: #ffe1a8;
+  font: 600 .72rem/1.4 Inter, sans-serif;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.christmas-message {
+  max-width: 35ch;
+  margin: .65rem auto .85rem;
+  font: 1.03rem/1.4 Georgia, serif;
+  text-wrap: pretty;
+}
+.christmas-from { margin: 0; font-size: .85rem; line-height: 1.4; }
+@media (prefers-reduced-motion: no-preference) {
+  .christmas-stars span { display: inline-block; animation: christmas-glint 2s ease-in-out infinite alternate; }
+  .christmas-stars span:last-child { animation-delay: -.9s; }
+  @keyframes christmas-glint { to { transform: scale(.76); opacity: .68; } }
+}
 @media (prefers-reduced-motion: no-preference) {
   #christmas-card { animation: christmas-arrival .35s ease-out; }
   @keyframes christmas-arrival {
