@@ -252,3 +252,54 @@
     display: none;
   }
 }
+
+#christmas-card {
+  position: fixed;
+  z-index: 20;
+  top: max(14px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(32rem, calc(100% - 24px));
+  padding: 1.5rem 2.5rem 1.35rem;
+  text-align: center;
+  color: #fff8df;
+  border: 2px solid #ffdb9c;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at top, #31664d, #113c30 75%);
+  box-shadow: inset 0 0 0 4px #164736, inset 0 0 0 5px #b89d64, 0 9px 28px #09161185;
+}
+#christmas-card[hidden] { display: none; }
+#christmas-card::after {
+  content: '';
+  display: block;
+  margin: .9rem auto 0;
+  width: 4rem;
+  height: 5px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(120deg, #dc5357 0 8px, #fff5da 8px 15px);
+}
+#christmas-card button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  font: 1.5rem/1 system-ui;
+  color: #fff8df;
+}
+.christmas-stars { color: #ffd790; font-size: 1rem; }
+.christmas-wish { margin: .3rem 0; font: italic 600 clamp(1.9rem, 8vw, 3.5rem)/1.12 Georgia, serif; }
+.christmas-from { margin: 0; font-size: .9rem; }
+@media (prefers-reduced-motion: no-preference) {
+  #christmas-card { animation: christmas-arrival .35s ease-out; }
+  @keyframes christmas-arrival {
+    from { opacity: 0; transform: translate(-50%, -12px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+}

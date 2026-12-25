@@ -28,6 +28,36 @@
   </head>
   <body id="top">
     <a class="skip" href="#content">Skip to content</a>
+    <aside id="christmas-card" hidden aria-label="Christmas greeting">
+      <button type="button" aria-label="Dismiss Christmas greeting">×</button>
+      <div class="christmas-stars" aria-hidden="true">✦　✧　✦</div>
+      <p class="christmas-wish">Merry Christmas!</p>
+      <p class="christmas-from">From Whisper Transport</p>
+    </aside>
+    <script>
+      (() => {
+        const card = document.getElementById('christmas-card');
+        const today = new Date();
+        // Christmas Day in the UK falls entirely in GMT.
+        if (today.getUTCMonth() !== 11 || today.getUTCDate() !== 25) return;
+        const key = 'wt-christmas-greeting-' + today.getUTCFullYear();
+        try {
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, 'seen');
+        } catch { /* The greeting also works without browser storage. */ }
+        card.hidden = false;
+        const dismiss = () => {
+          card.hidden = true;
+          clearTimeout(timer);
+          document.removeEventListener('keydown', onKey);
+        };
+        const onKey = event => { if (event.key === 'Escape') dismiss(); };
+        const timer = setTimeout(dismiss, 5000);
+        card.querySelector('button').addEventListener('click', dismiss, { once: true });
+        document.addEventListener('keydown', onKey);
+        window.addEventListener('pagehide', dismiss, { once: true });
+      })();
+    </script>
     <header>
       <div class="nav">
         <a class="brand" href="#top"><img src="./favicon.svg" width="34" height="34" alt="">Whisper Transport</a>
