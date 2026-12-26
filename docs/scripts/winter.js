@@ -11,6 +11,18 @@
     <path fill="#cb2534" d="M-10 3Q-5-22 18-10L29 2 16-1 14 6Z"/>
     <path fill="#f34843" d="M-9 3Q-2-14 16-10Q1-9 0 3Z"/>
     <rect x="-13" width="31" height="7" rx="3" fill="white"/>${dot(28, 3, 4.5, 'white')}</svg>`;
+  const partyCap = `<svg aria-hidden="true" class="party-cap" viewBox="0 0 52 42">
+    <g transform="rotate(-12 25 32)">
+      <path fill="#26495a" stroke="#ffc86f" stroke-width="1.6" d="M10 33 23 5 38 33Z"/>
+      <path stroke="#f8c66b" stroke-width="3" d="m17 19 10-5m-14 14 18-8"/>
+      <path fill="#ecc779" d="M8 32q14 3 32-1l1 4q-19 5-34 1Z"/>
+      ${dot(23, 5, 3, '#ffdd97')}
+    </g>
+    <g class="party-sparkler">
+      <path d="m34 34 8-14" stroke="#dcb674" stroke-width="1.5"/>
+      ${dot(42, 20, 1.8, '#ffecb2')}
+      ${repeat(8, i => `<g transform="rotate(${i * 45} 42 20)"><path class="spark-tip" style="--offset:-${i * .41}s" d="M42 16v-4" stroke="${i % 2 ? '#ffca6d' : '#fff1c5'}" stroke-linecap="round"/></g>`)}
+    </g></svg>`;
   const tree = `<svg class="winter-tree" viewBox="-18 -55 36 56">
     <path stroke="#99603b" stroke-width="4" d="M0 0v-9"/>
     <path fill="#1d735a" d="M0-32-16-6Q0-1 16-6Z"/>
@@ -120,6 +132,7 @@
   }
 
   let snow;
+  let snowTarget = 0;
   let sky;
   let seasonTimer;
   let burstTimer;
@@ -134,16 +147,15 @@
     return layer;
   }
 
-  function updateSnow(density) {
-    if (!density) {
+  function updateSnow(density, animate) {
+    snowTarget = Math.ceil(Math.min(96, Math.max(36, innerWidth / 13)) * density);
+    if (!animate) {
       snow?.remove();
       snow = null;
       return;
     }
-    if (!snow) snow = makeLayer('seasonal-snow');
-    const count = Math.ceil(Math.min(96, Math.max(36, innerWidth / 13)) * density);
-    while (snow.childElementCount > count) snow.lastChild.remove();
-    while (snow.childElementCount < count) {
+    if (!snow && snowTarget) snow = makeLayer('seasonal-snow');
+    while (snow && snow.childElementCount < snowTarget) {
       const flake = document.createElement('i');
       const size = 1.3 + Math.random() ** 2 * 5;
       const duration = 19000 - size * 1800 + Math.random() * 1500;
@@ -153,11 +165,25 @@
         opacity: String(0.23 + size * 0.08)
       });
       snow.append(flake);
-      flake.animate([
+      const fall = flake.animate([
         {transform: 'translate(0,0)'},
         {transform: 'translate(' + drift + 'px,50vh)'},
         {transform: 'translate(' + drift / 2 + 'px,calc(100vh + 12px))'}
-      ], {duration, iterations: Infinity, delay: -Math.random() * duration});
+      ], {duration, easing: 'linear', fill: 'forwards'});
+      fall.currentTime = Math.random() * duration;
+      fall.onfinish = () => {
+        if (flake.parentNode !== snow || !flake.isConnected) return;
+        // Decide whether to release another flake only once this one is below the screen.
+        if (snow.childElementCount > snowTarget) {
+          flake.remove();
+          if (!snow.childElementCount) {
+            snow.remove();
+            snow = null;
+          }
+        } else {
+          fall.play();
+        }
+      };
     }
   }
 
@@ -185,7 +211,8 @@
       return '<path pathLength="100" d="M0 0 Q' + tip + ' ' + -height +
         ' ' + tip * 1.04 + ' ' + (22 + 33 * Math.abs(spread)) + '"/>';
     });
-    sky.replaceChildren(svg);
+    sky.append(svg);
+    setTimeout(() => svg.remove(), kind === 'willow' ? 3600 : 2700);
   }
 
   function launch() {
@@ -210,6 +237,15 @@
     const eve = month === 11 && day === 31 && now >= start;
     const newYear = month === 0 && day === 1;
     decorate(month === 11 && day < 31);
+    const brand = document.querySelector('.brand');
+    const party = (month === 11 && day === 31) || newYear;
+    brand.classList.toggle('party-night', party);
+    if (party && !brand.querySelector('.party-cap')) {
+      brand.insertAdjacentHTML('beforeend', partyCap);
+    } else if (!party) {
+      brand.querySelector('.party-cap')?.remove();
+    }
+    brand.classList.toggle('sparklers-lit', (eve || newYear) && !motion.matches && !document.hidden);
     let nextCheck = month === 11 && day === 31 && !eve ? start : nextDay;
     let density = month === 11 ? 1 : 0;
     if (eve) {
@@ -220,16 +256,18 @@
       nextCheck = Math.min(midnight + 12000, now.getTime() + 1000);
     }
     const animate = !motion.matches && !document.hidden;
-    updateSnow(animate ? density : 0);
+    updateSnow(density, animate);
     const nextPhase = animate && (eve || newYear) ? (eve ? 'eve' : 'new-year') : '';
     if (nextPhase !== phase) {
       clearTimeout(burstTimer);
-      sky?.remove();
-      sky = null;
+      if (!nextPhase) {
+        sky?.remove();
+        sky = null;
+      }
       phase = nextPhase;
       sequence = 0;
       if (phase) {
-        sky = makeLayer('seasonal-fireworks');
+        if (!sky) sky = makeLayer('seasonal-fireworks');
         launch();
       }
     }

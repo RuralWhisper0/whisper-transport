@@ -345,3 +345,17 @@
   65% { scale: 1; opacity: .85; }
   100% { scale: 1.09; opacity: 0; }
 }
+
+.party-night { position: relative; }
+.party-cap {
+  position: absolute; width: 41px; height: 33px; left: -6px; top: -22px;
+  pointer-events: none; overflow: visible;
+}
+.party-sparkler { visibility: hidden; }
+.sparklers-lit .party-sparkler { visibility: visible; }
+.sparklers-lit .spark-tip { animation: sparkler-ember 1.75s ease-in-out var(--offset) infinite; }
+@keyframes sparkler-ember {
+  0%, 100% { opacity: .15; transform: translateY(1px); }
+  40% { opacity: .95; }
+  75% { opacity: .2; transform: translateY(-2px); }
+}
