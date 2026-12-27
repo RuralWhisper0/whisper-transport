@@ -1,8 +1,3 @@
-const mappedCount = new Set(places.flatMap(place => place.ids)).size;
-document.querySelector('#map-summary').textContent =
-  `${mappedCount} videos and one Instagram post across ${places.length} places. ` +
-  'Tap a group to zoom in, then choose a pin. Locations are approximate. ' +
-  'Some cover a whole route or region.';
 document.querySelector('#archive-heading').textContent = 'Browse all ' + Object.keys(archive).length + ' uploads';
 const map = L.map('map', {
   minZoom: 4,
@@ -42,7 +37,7 @@ const points = places.map(place => [place.lat, place.lon]);
 const bounds = L.latLngBounds(points);
 
 function overview() {
-  map.fitBounds(bounds, {
+  map.fitBounds(visible.length ? L.latLngBounds(visible.map(i => points[i])) : bounds, {
     padding: [28, 28]
   });
 }
@@ -64,6 +59,31 @@ const clusters = L.markerClusterGroup({
     iconSize: [36, 36]
   })
 }).addTo(map);
+const dates = typeof uploadDays === 'undefined' ? {} : uploadDays;
+const years = [...new Set(Object.values(dates).map(d => d.slice(0, 4)))].sort().reverse();
+const year = document.querySelector('#year');
+const visits = document.querySelector('#visits');
+const params = new URLSearchParams(location.search);
+year.add(new Option('All years', 'all'));
+years.forEach(y => year.add(new Option(y, y)));
+year.value = years.includes(params.get('year')) ? params.get('year') : 'all';
+visits.value = ['new','return'].includes(params.get('visits')) ? params.get('visits') : 'all';
+const firstYears = places.map(p => p.ids.map(id => dates[id]).filter(Boolean).sort()[0]?.slice(0,4));
+const inYear = id => year.value === 'all' || dates[id]?.startsWith(year.value);
+let visible = [];
+function viewQuery(place, video) {
+  const query = new URLSearchParams();
+  if (year.value !== 'all') query.set('year', year.value);
+  if (visits.value !== 'all') query.set('visits', visits.value);
+  if (place) query.set('place', place);
+  if (video) query.set('video', video);
+  return query.toString();
+}
+function remember(video) {
+  const query = viewQuery(places[Number(select.value)]?.name, video);
+  history.replaceState(null, '', location.pathname + '?' + query);
+  try { localStorage.setItem('wt-last-map', query); } catch {}
+}
 const recordingChoice = document.querySelector('#recording-choice');
 
 function showRecording(id) {
@@ -74,20 +94,20 @@ function showRecording(id) {
   const thumb = document.querySelector('#thumb');
   thumb.onerror = () => { thumb.hidden = true; };
   thumb.hidden = false;
-  const link = new URLSearchParams({ place: places[select.selectedIndex].name, video: id });
+  const link = viewQuery(places[Number(select.value)].name, id);
   document.querySelector('#recording-link').href = './map.html?' + link;
   thumb.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
   document.querySelector('#details').href = '/recordings/' + id + '.html';
   document.querySelector('#watch').href = 'https://www.youtube.com/watch?v=' + id;
 }
-recordingChoice.onchange = () => showRecording(recordingChoice.value);
+recordingChoice.onchange = () => { showRecording(recordingChoice.value); remember(recordingChoice.value); };
 const markers = places.map((place, index) => {
-  select.add(new Option(place.name + " (" + place.ids.length + ")", index));
+
   return L.marker(points[index], {
     icon: pinIcon(false),
     title: place.name,
     alt: place.name
-  }).bindTooltip(place.name).addTo(clusters).on('click', () => choose(index, true));
+  }).bindTooltip(place.name).on('click', () => choose(index, true));
 });
 const photosButton = document.querySelector('#photos');
 const videosButton = document.querySelector('#videos');
@@ -104,9 +124,22 @@ videosButton.onclick = () => showMedia(false);
 function choose(index, focus) {
   const place = places[index];
   select.value = String(index);
-  const hasPhoto = place.name === 'Hampden Park';
+  const ids = place.ids.filter(inYear).sort((a,b) => (dates[b] || '').localeCompare(dates[a] || ''));
+  const timeline = document.querySelector('#timeline div');
+  timeline.replaceChildren();
+  let lastYear;
+  for (const id of ids) {
+    const y = dates[id]?.slice(0,4) || 'Date unconfirmed';
+    if (lastYear !== y) {
+      const heading = document.createElement('h3'); heading.textContent = y;
+      timeline.append(heading); lastYear = y;
+    }
+    const link = document.createElement('a'); link.href = '/recordings/' + id + '.html';
+    link.textContent = archive[id]; timeline.append(link);
+  }
+  const hasPhoto = place.name === 'Hampden Park' && year.value === 'all';
   document.querySelector('#media-options').hidden = !hasPhoto;
-  videosButton.textContent = 'Videos (' + place.ids.length + ')';
+  videosButton.textContent = 'Videos (' + ids.length + ')';
   showMedia(hasPhoto);
   markers.forEach((marker, i) => marker.setIcon(pinIcon(i === index)).setZIndexOffset(i === index ? 100 : 0));
   if (focus) {
@@ -115,25 +148,67 @@ function choose(index, focus) {
     });
     markers[index].openTooltip();
   }
-  recordingChoice.replaceChildren(...place.ids.map((id, n) => new Option(n + 1 + '. ' + archive[id], id)));
-  showRecording(place.ids[0]);
+  recordingChoice.replaceChildren(...ids.map((id, n) => new Option(n + 1 + '. ' + archive[id], id)));
+  showRecording(ids[0]);
+  if (focus) remember(ids[0]);
 }
 select.onchange = () => choose(Number(select.value), true);
 document.querySelector('#reset').onclick = () => {
   markers.forEach(marker => marker.closeTooltip());
   overview();
 };
-overview();
-const requested = new URLSearchParams(location.search).get('place');
-const initial = places.findIndex(place => place.name === requested);
-choose(initial >= 0 ? initial : places.findIndex(place => place.name === 'Hampden Park'), initial >= 0);
-
-const requestedVideo = new URLSearchParams(location.search).get('video');
-if (initial >= 0 && places[initial].ids.includes(requestedVideo)) {
-  showMedia(false);
-  recordingChoice.value = requestedVideo;
-  showRecording(requestedVideo);
+function applyView(name, video, focus) {
+  const reviewYear = year.value === 'all' ? years[0] : year.value;
+  if (reviewYear) {
+    const review = document.querySelector('#year-review');
+    review.href = '/years/' + reviewYear + '/'; review.textContent = reviewYear + ' in review';
+  }
+  visits.disabled = year.value === 'all';
+  if (visits.disabled) visits.value = 'all';
+  visible = places.flatMap((p,i) => p.ids.some(inYear) && (visits.value === 'all' ||
+    (visits.value === 'new' ? firstYears[i] === year.value : firstYears[i] < year.value)) ? [i] : []);
+  clusters.clearLayers(); select.replaceChildren();
+  for (const i of visible) {
+    clusters.addLayer(markers[i]);
+    select.add(new Option(places[i].name + ' (' + places[i].ids.filter(inYear).length + ')', i));
+  }
+  document.querySelector('#map-summary').textContent = Object.keys(archive).filter(inYear).length + ' uploads · ' +
+    new Set(visible.flatMap(i => places[i].ids.filter(inYear))).size + ' recordings on the map · ' + visible.length + ' places';
+  for (const id of ['timeline','videos-panel','photos-panel','media-options']) document.getElementById(id).hidden = !visible.length;
+  document.querySelector('#surprise').disabled = !visible.length;
+  overview();
+  const index = visible.find(i => places[i].name === name);
+  if (visible.length) {
+    choose(index ?? visible[0], focus && index !== undefined);
+    if (index !== undefined && places[index].ids.includes(video) && inYear(video)) {
+      showMedia(false); recordingChoice.value = video; showRecording(video); if (focus) remember(video);
+    }
+  }
+  document.querySelectorAll('#year-chart button').forEach(b => b.setAttribute('aria-pressed', b.dataset.year === year.value));
 }
+function changeYear() {
+  applyView(places[Number(select.value)]?.name, null, false);
+  history.replaceState(null, '', location.pathname + '?' + viewQuery());
+  limit = 24; listUploads();
+}
+year.onchange = visits.onchange = changeYear;
+document.querySelector('#surprise').onclick = () => choose(visible[Math.floor(Math.random()*visible.length)], true);
+document.querySelector('#copy-view').onclick = async () => {
+  const q = viewQuery(select.value ? places[Number(select.value)].name : null,
+    !document.querySelector('#videos-panel').hidden ? recordingChoice.value : null);
+  const url = new URL('?' + q, location.href).href;
+  try { await navigator.clipboard.writeText(url); document.querySelector('#copy-view').textContent = 'Link copied'; }
+  catch { window.prompt('Copy this map link', url); }
+};
+const counts = years.map(y => Object.values(dates).filter(d => d.startsWith(y)).length);
+years.forEach((y,i) => {
+  const button = document.createElement('button');
+  button.dataset.year = y; button.textContent = y + ' · ' + counts[i] + ' uploads';
+  button.style.setProperty('--bar', (100 * counts[i] / Math.max(...counts)) + '%');
+  button.onclick = () => {year.value = y; changeYear();};
+  document.querySelector('#year-chart').append(button);
+});
+applyView(params.get('place') || 'Hampden Park', params.get('video'), params.has('place'));
 
 if (location.hash === '#archive-heading') {
   document.querySelector('#archive').open = true;
@@ -156,7 +231,7 @@ function listUploads() {
   const query = search.value.trim().toLowerCase();
   const matches = Object.entries(archive).filter(([id, title]) => {
     const names = placeNames.get(id) || [];
-    return (!unmapped.checked || !names.length) && (title + ' ' + names.join(' ')).toLowerCase().includes(query);
+    return inYear(id) && (!unmapped.checked || !names.length) && (title + ' ' + names.join(' ')).toLowerCase().includes(query);
   });
   const rows = matches.slice(0, limit).map(([id, title]) => {
     const item = document.createElement('li'),

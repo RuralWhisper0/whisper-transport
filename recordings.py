@@ -35,7 +35,7 @@ def render(data, docs, page, site):
         label = ' / '.join(types[vid])
         if names[vid]:
             label += ' · ' + ' / '.join(names[vid])
-        return (f'<a class="tile" href="/recordings/{vid}.html" data-kind="{" ".join(types[vid])}">'
+        return (f'<a class="tile" href="/recordings/{vid}.html" data-id="{vid}" data-kind="{" ".join(types[vid])}">'
                 f'<img src="https://i.ytimg.com/vi/{vid}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">'
                 f'<small>{escape(label)}</small><strong>{escape(archive[vid])}</strong></a>')
 
@@ -49,6 +49,7 @@ def render(data, docs, page, site):
         <input name="q" aria-label="Search recordings" placeholder="Search by place, name or number" type="search">
         <button>Search</button>
       </form>
+      <label><input type="checkbox" id="saved-only"> Saved for later</label>
       <div class="tools" id="filters">{buttons}<button id="random">Random recording ↗</button></div>
       <h2 id="results" aria-live="polite">Recently uploaded · {len(archive)} recordings</h2>
       <div class="tiles" id="collection">{''.join(map(card, archive))}</div>'''
@@ -95,7 +96,7 @@ def render(data, docs, page, site):
       <h1 class="subject">{escape(title)}</h1>
       <iframe class="screen" title="{escape(title)}" src="{embed}" allowfullscreen></iframe>
       <div class="tools"><a href="https://www.youtube.com/watch?v={vid}">Watch on YouTube ↗</a>
-      {''.join(links)}<button id="share" hidden>Share</button></div>
+      {''.join(links)}<button id="save-recording" data-id="{vid}" hidden>Save for later</button><button id="share" hidden>Share</button></div>
       <h2>Related recordings</h2><div class="tiles">{''.join(map(card, related))}</div>'''
         html = page(path, title, desc, body).replace('</head>', meta + '\n  </head>')
         (folder / f'{vid}.html').write_text(html, encoding='utf-8')

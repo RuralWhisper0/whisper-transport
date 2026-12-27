@@ -25,6 +25,8 @@
     <meta name="theme-color" content="#10171c">
     <link rel="stylesheet" href="/styles/discovery.css">
     <script src="/scripts/discovery.js" defer></script>
+    <link rel="stylesheet" href="/styles/appearance.css">
+    <script src="/scripts/appearance.js"></script>
   </head>
   <body id="top">
     <a class="skip" href="#content">Skip to content</a>
@@ -39,6 +41,7 @@
     <script>
       (() => {
         const card = document.getElementById('christmas-card');
+        if (new URLSearchParams(location.search).get('replay') === 'midnight') return;
         const today = new Date();
         // Christmas Day in the UK falls entirely in GMT.
         if (today.getUTCMonth() !== 11 || today.getUTCDate() !== 25) return;
@@ -77,6 +80,8 @@
       </div>
     </header>
     <main id="content">
+      <p id="departure-board" hidden></p>
+      <div id="visit-updates" hidden></div>
 
       <section class="hero cover" id="youtube">
         <!-- latest-upload -->
@@ -92,6 +97,7 @@
         </div>
         <!-- /latest-upload -->
       </section>
+      <aside id="anniversary" hidden><h2>On this day</h2></aside>
       <section class="section" id="other-videos">
         <div class="head"><h2>Explore other videos</h2><a href="/recordings/">All videos ↗</a></div>
         <ol class="trail" id="video-trail"><!-- video-trail -->
@@ -142,6 +148,7 @@
       <strong>Whisper Transport</strong>
       <a href="/locations/">Location index</a>
       <a href="https://www.instagram.com/whisper_transport/">@whisper_transport</a>
+      <a href="/years/2026/">2026 in review</a>
       <a href="./history.html#v1-4-0">v1.4.0 · Version history</a>
       <a href="#top">Back to top</a>
     </footer>

@@ -131,6 +131,16 @@
     } else track.classList.add('passing');
   }
 
+  const replay = new URLSearchParams(location.search).get('replay') === 'midnight';
+  const replayStart = Date.now();
+  if (replay) {
+    const exit = document.createElement('a');
+    exit.href = '/history.html'; exit.textContent = 'End midnight replay';
+    document.querySelector('#departure-board').after(exit);
+  }
+  function seasonClock() {
+    return replay ? new Date(Date.UTC(2026,11,31,23,59,50) + Date.now() - replayStart) : new Date();
+  }
   let snow;
   let snowTarget = 0;
   let sky;
@@ -211,12 +221,21 @@
       return '<path pathLength="100" d="M0 0 Q' + tip + ' ' + -height +
         ' ' + tip * 1.04 + ' ' + (22 + 33 * Math.abs(spread)) + '"/>';
     });
-    sky.append(svg);
-    setTimeout(() => svg.remove(), kind === 'willow' ? 3600 : 2700);
+    const trail = document.createElement('span');
+    trail.className = 'rising-spark';
+    trail.style.left = svg.style.left; trail.style.top = svg.style.top;
+    sky.append(trail, svg);
+    setTimeout(() => trail.remove(), 680);
+    const embers = repeat(7, i => {
+      const angle = i * Math.PI * 2 / 7;
+      return `<rect class="pixel-ember" x="${37*Math.sin(angle)}" y="${37*Math.cos(angle)}" width="2.5" height="2.5" fill="currentColor"/>`;
+    });
+    svg.insertAdjacentHTML('beforeend', embers);
+    setTimeout(() => svg.remove(), kind === 'willow' ? 4350 : 3500);
   }
 
   function launch() {
-    const now = new Date();
+    const now = seasonClock();
     const mix = phase === 'eve' ? (now.getTime() - Date.UTC(now.getUTCFullYear(), 11, 31, 21)) / 10800000 : 1;
     const shapes = phase === 'eve' ? ['starburst', 'ring', 'starburst'] : ['willow', 'starburst', 'ring'];
     const kind = mix < .4 ? 'starburst' : shapes[sequence % shapes.length];
@@ -227,7 +246,7 @@
 
   function updateWinter() {
     clearTimeout(seasonTimer);
-    const now = new Date();
+    const now = seasonClock();
     const year = now.getUTCFullYear();
     const month = now.getUTCMonth();
     const day = now.getUTCDate();
@@ -245,7 +264,7 @@
     } else if (!party) {
       brand.querySelector('.party-cap')?.remove();
     }
-    brand.classList.toggle('sparklers-lit', (eve || newYear) && !motion.matches && !document.hidden);
+    brand.classList.toggle('sparklers-lit', (eve || newYear) && !motion.matches && !document.hidden && !document.documentElement.classList.contains('effects-paused'));
     let nextCheck = month === 11 && day === 31 && !eve ? start : nextDay;
     let density = month === 11 ? 1 : 0;
     if (eve) {
@@ -255,7 +274,22 @@
       density = .12 * (1 - (now - midnight) / 12000);
       nextCheck = Math.min(midnight + 12000, now.getTime() + 1000);
     }
-    const animate = !motion.matches && !document.hidden;
+    const board = document.getElementById('departure-board');
+    const until = nextDay - now;
+    const elapsed = now - midnight;
+    board.hidden = !(eve || (newYear && elapsed < 30000));
+    if (!board.hidden) {
+      let message = '00:00 · New Year Special · On time';
+      if (eve && until <= 60000) {
+        message = '00:00 · New Year Special · ' + Math.ceil(until/1000) + 's';
+        nextCheck = Math.min(nextDay, now.getTime() + 1000);
+      } else if (newYear) {
+        message = elapsed < 8000 ? '00:00 · Happy New Year!' : '00:00 · First departure of ' + year + ' · On time';
+        nextCheck = Math.min(nextCheck, midnight + (elapsed < 8000 ? 8000 : 30000));
+      } else nextCheck = Math.min(nextCheck, nextDay - 60000);
+      board.textContent = message;
+    }
+    const animate = !motion.matches && !document.hidden && !document.documentElement.classList.contains('effects-paused');
     updateSnow(density, animate);
     const nextPhase = animate && (eve || newYear) ? (eve ? 'eve' : 'new-year') : '';
     if (nextPhase !== phase) {
@@ -271,8 +305,9 @@
         launch();
       }
     }
-    seasonTimer = setTimeout(updateWinter, Math.max(1, nextCheck - Date.now()));
+    seasonTimer = setTimeout(updateWinter, Math.max(1, nextCheck - seasonClock().getTime()));
   }
+  window.addEventListener('seasonal-preferences', updateWinter);
   motion.addEventListener('change', updateWinter);
   document.addEventListener('visibilitychange', updateWinter);
   window.addEventListener('pageshow', updateWinter);

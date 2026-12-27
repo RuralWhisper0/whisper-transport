@@ -6,7 +6,7 @@
     menu.hidden = false;
     menu.onclick = () => toggle(menu.getAttribute('aria-expanded') !== 'true');
     document.addEventListener('click', event => {
-      if (!menu.contains(event.target)) toggle(false);
+      if (!menu.contains(event.target) && !nav.contains(event.target)) toggle(false);
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
@@ -19,10 +19,43 @@
     });
   }
 
+  function savedIds() {
+    try { return new Set(JSON.parse(localStorage.getItem('wt-saved') || '[]')); }
+    catch { return new Set(); }
+  }
+  const saveButton = document.querySelector('#save-recording');
+  if (saveButton) {
+    const id = saveButton.dataset.id;
+    const label = () => {
+      const saved = savedIds().has(id);
+      saveButton.textContent = saved ? 'Saved for later' : 'Save for later';
+      saveButton.setAttribute('aria-pressed', String(saved));
+    };
+    saveButton.hidden = false; label();
+    saveButton.onclick = () => {
+      const saved = savedIds();
+      if (saved.has(id)) saved.delete(id); else saved.add(id);
+      try { localStorage.setItem('wt-saved', JSON.stringify([...saved])); label(); }
+      catch { saveButton.textContent = 'Storage unavailable'; }
+    };
+  }
+  const tour = document.querySelector('#tour-next');
+  if (tour) {
+    const stops = [...document.querySelectorAll('#tour-list li')];
+    let index = 0;
+    tour.hidden = false;
+    tour.onclick = () => {
+      const current = stops[index].cloneNode(true);
+      document.querySelector('#tour-stop').replaceChildren('Stop ' + (index+1) + ' of ' + stops.length + ' · ', ...current.childNodes);
+      index = (index+1) % stops.length;
+      tour.textContent = index ? 'Next stop' : 'Restart tour';
+    };
+  }
   const collection = document.getElementById('collection');
   if (collection) {
     const form = document.querySelector('.finder');
     const field = form.elements.q;
+    const savedOnly = document.querySelector('#saved-only');
     const params = new URLSearchParams(location.search);
     const filters = [...document.querySelectorAll('#filters [aria-pressed]')];
     const random = document.getElementById('random');
@@ -33,8 +66,9 @@
     field.value = params.get('q') || '';
     function update() {
       const words = normalise(field.value).split(/\s+/);
+      const saved = savedIds();
       const visible = tiles.filter((tile, index) => {
-        tile.hidden = !(kind === 'All' || tile.dataset.kind.split(' ').includes(kind)) ||
+        tile.hidden = (savedOnly.checked && !saved.has(tile.dataset.id)) || !(kind === 'All' || tile.dataset.kind.split(' ').includes(kind)) ||
           !words.every(word => labels[index].includes(word));
         return !tile.hidden;
       });
@@ -55,7 +89,8 @@
       update();
     });
     form.onsubmit = event => { event.preventDefault(); update(); };
-    field.oninput = update;
+    field.oninput = savedOnly.onchange = update;
+    window.addEventListener('pageshow', update);
     update();
   }
 

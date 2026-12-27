@@ -247,3 +247,10 @@ summary {
   outline: 3px solid #ffbd55;
   outline-offset: 3px;
 }
+.map-controls, #year-chart {display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
+.map-controls select {width:auto}
+#year-chart button {position:relative;padding:8px 12px 13px}
+#year-chart button::after {content:'';position:absolute;bottom:3px;left:0;width:var(--bar);height:3px;background:#dd9c36}
+#year-chart [aria-pressed=true] {outline:2px solid #b87c21}
+#timeline div {max-height:18rem;overflow:auto}
+#timeline div a {display:block;min-height:36px}

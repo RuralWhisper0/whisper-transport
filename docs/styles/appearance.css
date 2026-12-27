@@ -1,0 +1,22 @@
+:root {--surface:#10171c;--raised:#1b282f;--ink:#edf4f2;--soft:#c4d0d2;--link:#ffd087;--edge:#586970}
+[data-theme=midnight] {--surface:#06090b;--raised:#101519;--ink:#e7e9e6;--soft:#bdc3c4;--edge:#393f44}
+[data-theme=daylight] {--surface:#f8f5ee;--raised:#fffdf8;--ink:#14242b;--soft:#43565d;--link:#754900;--edge:#77858a;color-scheme:light;--amber:var(--link);--rule:var(--edge)}
+html:is([data-theme=daylight],[data-theme=midnight]) body {background:var(--surface);color:var(--ink)}
+html:is([data-theme=daylight],[data-theme=midnight]) :is(header,.panel,#fleet-controls,.finder,.ticket,.layout,.sectionCard) {background:var(--raised);color:var(--ink);border-color:var(--edge)}
+html[data-theme=daylight] :is(p,small,.meta time,.site-links span,.map-link,.tile span) {color:var(--soft)}
+html[data-theme=daylight] :is(a,summary,.head a,.tile small,.ticket time,footer a,#details,#random,.find-link) {color:var(--link)}
+html[data-theme=daylight] :is(.brand,.tile,footer strong,.ticket h3,.section h2) {color:var(--ink)}
+html[data-theme=daylight] :is(input,select,button,.btn,#menu,.tools button,.finder input,.fleet select,.fleet input) {color:var(--ink);background:var(--raised);border-color:var(--edge);color-scheme:light}
+html[data-theme=daylight] :is(.primary,.finder button,button[aria-pressed=true]) {background:#f5c575;color:#182026}
+html[data-theme=daylight] :is(.finder input,.fleet input)::placeholder {color:#52616a}
+html[data-theme=daylight] :is(.greeting-panel,.greeting-panel small,#christmas-card p) {color:white}
+html[data-theme=daylight] :is(.leaflet-control-attribution a,.leaflet-control-zoom a) {color:#16455a}
+.appearance-button,.appearance-dialog button,.appearance-dialog select {font:inherit;cursor:pointer;padding:.55rem .75rem;border:1px solid var(--edge);border-radius:5px;background:var(--raised);color:var(--ink);min-height:44px}
+.appearance-dialog {box-sizing:border-box;max-width:min(24rem,92vw);width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:1.4rem}
+.appearance-dialog::backdrop {background:#0009}
+.appearance-dialog label {display:flex;align-items:center;gap:.75rem;margin:1rem 0}
+.appearance-dialog input {flex:none}
+.effects-paused [data-winter] *, .effects-paused .christmas-stars span {animation-play-state:paused!important}
+#departure-board {margin:.35rem 0 .8rem;padding:.55rem .8rem;border-left:3px solid #f6bb53;background:#101314;color:#ffd080;font:500 clamp(.78rem,2vw,1rem)/1.4 monospace}
+#visit-updates a,#anniversary a {text-decoration:underline;text-underline-offset:.2em}
+#visit-updates {padding:.3rem 0 .8rem}

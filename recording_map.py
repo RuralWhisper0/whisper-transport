@@ -1,6 +1,8 @@
 """Build the recording archive and homepage overview using the same dataset."""
 import json
 import math
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import re
 from pathlib import Path
 
@@ -45,7 +47,8 @@ def build(seed, previous, uploads):
             name = match_place(t, places)
             if name:
                 names[name]["ids"].insert(0,i)
-    published = dict(previous.get("published", {}))
+    published = {i: date for i, date in seed.get("published", {}).items() if i in archive}
+    published.update({i: date for i, date in previous.get("published", {}).items() if i in archive})
     published.update({v["id"]:v["published"] for v in uploads if v.get("published")})
     return {"archive":archive,"published":published,"places":[p for p in places if p["ids"]],"locationEvidence":seed.get("locationEvidence", {})}
 
@@ -78,12 +81,15 @@ def write(data, docs):
     mapped={i for p in places for i in p["ids"]}
     if not mapped.issubset(archive):
         raise ValueError("Pin links to missing upload")
-    (docs/"places.js").write_text(f"const archive={script_json(archive)};\nconst places={script_json(places)};\nconst locationEvidence={script_json(data.get('locationEvidence', {}))};\n")
+    days = {i: datetime.fromisoformat(t.replace("Z", "+00:00")).astimezone(ZoneInfo("Europe/London")).date().isoformat() for i, t in data.get("published", {}).items()}
+    (docs/"places.js").write_text(f"const uploadDays={script_json(days)};\nconst archive={script_json(archive)};\nconst places={script_json(places)};\nconst locationEvidence={script_json(data.get('locationEvidence', {}))};\n")
     (docs/"map-overview.svg").write_text(overview(places,coasts))
     (docs/"recording-archive.json").write_text(script_json({"archive":archive,"published":data.get("published", {})})+"\n")
 
 def seed_data():
-    return json.loads(Path("recording-seed.json").read_text())
+    seed = json.loads(Path("recording-seed.json").read_text())
+    seed["published"] = json.loads(Path(__file__).with_name("upload-dates.json").read_text())
+    return seed
 
 if __name__=="__main__":
     seed=seed_data()

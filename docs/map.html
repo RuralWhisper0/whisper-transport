@@ -22,6 +22,8 @@
     <meta name="theme-color" content="#10171c">
     <link rel="stylesheet" href="/styles/discovery.css">
     <script src="/scripts/discovery.js" defer></script>
+    <link rel="stylesheet" href="/styles/appearance.css">
+    <script src="/scripts/appearance.js"></script>
   </head>
   <body>
     <header>
@@ -34,6 +36,9 @@
       <h1>Recording map.</h1>
       <p id="map-summary">323 videos and one Instagram post across 83 places. Tap a group to zoom in, then choose a pin. Pins include filming areas such as towns, bridges and heritage lines. Some cover a whole route or region.</p>
       <p><a href="/locations/">Browse all locations by name</a></p>
+      <div class="map-controls"><label>Upload year <select id="year"></select></label>
+        <label>Places <select id="visits"><option value="all">All places</option><option value="new">First documented this year</option><option value="return">Return visits</option></select></label>
+        <button id="surprise">Surprise me</button><button id="copy-view">Share this view</button></div>
       <div class="layout">
         <div id="map" aria-label="Map of recording locations">
         </div>
@@ -63,8 +68,12 @@
               <a id="recording-link">Link to this recording</a>
             </div>
           </div>
+          <details id="timeline"><summary>This place through the years</summary><div></div></details>
         </section>
       </div>
+      <section><h2>Your years on the map</h2><div id="year-chart"></div>
+        <p>Bars count uploads by UK date. Places are counted once per year, using their earliest documented upload to identify first visits.</p>
+        <a id="year-review" href="/years/2026/">2026 in review</a></section>
       <details id="archive">
         <summary id="archive-heading">Browse all uploads</summary>
         <p><label for="archive-search">Search by title or mapped location</label><br><input id="archive-search" type="search"></p>

@@ -359,3 +359,8 @@
   40% { opacity: .95; }
   75% { opacity: .2; transform: translateY(-2px); }
 }
+.rising-spark {position:absolute;width:2px;height:12px;border-radius:50%;background:linear-gradient(#ffdfa1,transparent);animation:launch-spark .65s ease-out both}
+@keyframes launch-spark {from{opacity:0;transform:translate(-8px,85px)}25%{opacity:.95}to{opacity:0;transform:translate(0,0)}}
+.starburst path,.willow path,.burst.ring {animation-delay:.57s}
+.pixel-ember {animation:ember-fall 1.45s ease-in 1.6s both}
+@keyframes ember-fall {0%,100%{opacity:0}20%{opacity:.75}100%{transform:translateY(17px)}}

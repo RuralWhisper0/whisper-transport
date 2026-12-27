@@ -2,6 +2,7 @@
 
 import re
 import recordings
+import year_reviews
 from icons import icons
 from html import escape
 from pathlib import Path
@@ -26,6 +27,8 @@ def page(route, title, description, body):
     <meta name="theme-color" content="#10171c">
     <link rel="stylesheet" href="/styles/discovery.css">
     <script src="/scripts/discovery.js" defer></script>
+    <link rel="stylesheet" href="/styles/appearance.css">
+    <script src="/scripts/appearance.js"></script>
   </head>
   <body>
     <header>
@@ -47,6 +50,7 @@ def render_locations(data, docs):
     folder = docs / 'locations'
     folder.mkdir(exist_ok=True)
     routes = ['/', '/map.html', '/history.html', '/locations/']
+    routes.extend(year_reviews.render(data, docs, page))
     routes.extend(recordings.render(data, docs, page, SITE))
     links = []
     for place in sorted(data['places'], key=lambda p: p['name'].casefold()):
