@@ -49,7 +49,7 @@ def render_locations(data, docs):
     icons(docs)
     folder = docs / 'locations'
     folder.mkdir(exist_ok=True)
-    routes = ['/', '/map.html', '/history.html', '/locations/']
+    routes = ['/', '/map.html', '/links/', '/history.html', '/locations/']
     routes.extend(year_reviews.render(data, docs, page))
     routes.extend(recordings.render(data, docs, page, SITE))
     links = []

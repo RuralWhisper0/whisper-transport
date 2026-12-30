@@ -92,7 +92,7 @@ class SiteTests(unittest.TestCase):
         root = ElementTree.parse(self.root / 'sitemap.xml')
         urls = {loc.text for loc in root.findall('.//{*}loc')}
         year_routes = {SITE + '/' + path.parent.relative_to(self.root).as_posix() + '/' for path in self.root.glob('years/*/index.html')}
-        self.assertEqual(urls, paths | year_routes | {SITE + "/recordings/", SITE + "/fleet/"} | {SITE + f"/recordings/{vid}.html" for vid in self.data["archive"]} | {SITE + suffix for suffix in ('/', '/map.html', '/history.html')})
+        self.assertEqual(urls, paths | year_routes | {SITE + "/recordings/", SITE + "/fleet/"} | {SITE + f"/recordings/{vid}.html" for vid in self.data["archive"]} | {SITE + suffix for suffix in ('/', '/map.html', '/links/', '/history.html')})
 
     def test_directory_escapes_titles_and_place_names(self):
         data = {'places': [{'name': 'A & B', 'ids': ['TEST0000001']}],
