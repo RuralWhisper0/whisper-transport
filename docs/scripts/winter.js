@@ -267,7 +267,7 @@
     }
     brand.classList.toggle('sparklers-lit', (eve || newYear) && !motion.matches && !document.hidden && !document.documentElement.classList.contains('effects-paused'));
     let nextCheck = month === 11 && day === 31 && !eve ? start : nextDay;
-    let density = christmas ? 1 : 0;
+    let density = month === 11 ? 1 : 0;
     if (eve) {
       density = 1 - .88 * ((now - start) / 10800000);
       nextCheck = Math.min(nextDay, now.getTime() + 60000);
