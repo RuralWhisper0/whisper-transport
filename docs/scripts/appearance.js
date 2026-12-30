@@ -16,7 +16,7 @@
   apply();
   device.addEventListener('change', apply);
   document.addEventListener('DOMContentLoaded', () => {
-    const host = document.querySelector('#sections,header nav,header');
+    const host = document.querySelector('#sections') || document.querySelector('header nav') || document.querySelector('header');
     if (!host) return;
     const button = document.createElement('button');
     button.type = 'button'; button.className = 'appearance-button'; button.textContent = 'Appearance';
@@ -34,11 +34,36 @@
     window.addEventListener('storage', () => {
       choice = read('wt-appearance') || 'platform'; paused = read('wt-pause-effects') === 'true'; controls(); apply();
     });
-    host.append(button); document.body.append(dialog);
-    button.onclick = () => dialog.showModal();
+    const dropdown = document.createElement('details');
+    dropdown.className = 'settings-menu';
+    const trigger = document.createElement('summary');
+    trigger.textContent = 'Menu';
+    dropdown.append(trigger);
+    const compact = matchMedia('(max-width: 1150px)');
+    function placeControl() {
+      dropdown.open = false;
+      if (host.id === 'sections' && compact.matches) {
+        host.append(button);
+        dropdown.remove();
+      } else {
+        dropdown.append(button);
+        host.append(dropdown);
+      }
+    }
+    placeControl();
+    compact.addEventListener('change', placeControl);
+    document.addEventListener('click', event => {
+      if (!dropdown.contains(event.target)) dropdown.open = false;
+    });
+    dropdown.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { dropdown.open = false; trigger.focus(); }
+    });
+    document.body.append(dialog);
+    button.onclick = () => { dropdown.open = false; dialog.showModal(); };
     dialog.querySelector('button').onclick = () => dialog.close();
     dialog.addEventListener('close', () => {
       if (button.getClientRects().length) button.focus();
+      else if (dropdown.isConnected) trigger.focus();
       else document.querySelector('#menu')?.focus();
     });
   });

@@ -20,3 +20,7 @@ html[data-theme=daylight] :is(.leaflet-control-attribution a,.leaflet-control-zo
 #departure-board {margin:.35rem 0 .8rem;padding:.55rem .8rem;border-left:3px solid #f6bb53;background:#101314;color:#ffd080;font:500 clamp(.78rem,2vw,1rem)/1.4 monospace}
 #visit-updates a,#anniversary a {text-decoration:underline;text-underline-offset:.2em}
 #visit-updates {padding:.3rem 0 .8rem}
+
+details.settings-menu {position:relative;margin:0;padding:0;border:0;align-self:center}
+.settings-menu > summary {display:list-item;cursor:pointer;font:inherit;line-height:1.4;padding:.65rem .8rem;border:1px solid var(--edge);border-radius:5px;color:var(--ink);background:var(--raised);min-height:44px;box-sizing:border-box}
+.settings-menu[open] > button {display:block;position:absolute;z-index:12;right:0;top:calc(100% + 3px);min-width:10rem;text-align:left;background:var(--raised);color:var(--ink);box-shadow:0 4px 14px #0003}
