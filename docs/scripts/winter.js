@@ -255,6 +255,9 @@
     const midnight = Date.UTC(year, 0, 1);
     const eve = month === 11 && day === 31 && now >= start;
     const newYear = month === 0 && day === 1;
+    // Reveal the 2027 Instagram special at UK midnight; retire it with the New Year effects.
+    const special = document.getElementById('new-year-feature');
+    if (special) special.hidden = !(year === 2027 && newYear);
     const christmas = month === 11 && day < 30;
     decorate(christmas);
     const brand = document.querySelector('.brand');

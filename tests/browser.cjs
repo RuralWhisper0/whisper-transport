@@ -84,6 +84,23 @@ async function test(engine, width) {
     assert.ok(await train.count() > 0);
     await page.fill('#fleet-controls input', '000000');
     assert.equal(await train.count(), 0);
+    // The new-year Instagram post must reveal without a reload at UK midnight,
+    // even with decorative animations disabled.
+    await page.clock.install({time: new Date('2026-12-31T23:59:40Z')});
+    await page.clock.pauseAt(new Date('2026-12-31T23:59:54Z'));
+    await page.goto(origin + '/');
+    const newYear = page.locator('#new-year-feature');
+    assert.ok(!await newYear.isVisible());
+    await page.clock.runFor(7000);
+    assert.ok(await newYear.isVisible());
+    await page.clock.resume();
+    assert.equal(await newYear.locator('a').last().getAttribute('href'), 'https://www.instagram.com/p/DhoGjWcAJLV/');
+    await newYear.locator('img').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('#new-year-feature img').naturalWidth === 1080);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= width);
+    await page.clock.setSystemTime(new Date('2027-01-02T00:00:01Z'));
+    await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+    assert.ok(!await newYear.isVisible());
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

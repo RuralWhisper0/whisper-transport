@@ -253,3 +253,24 @@ h2{font-weight:450;letter-spacing:-.035em}
   .hero h1 { font-size: 1.125rem; line-height: 1.25; margin: 5px 0 10px; }
   .hero .btn { padding-inline: 10px; min-height: 44px; }
 }
+
+/* New Year special follows the existing site themes and is hidden until midnight. */
+.new-year-feature[hidden] {display:none}
+.new-year-feature:not([hidden]) {
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  gap:clamp(12px,2.3vw,26px);align-items:center;margin:4px 0 24px;
+  padding:clamp(12px,2vw,22px);border:1px solid var(--edge,#586970);
+  border-top:3px solid #f6bb53;border-radius:10px;background:var(--raised,#1b282f);
+  color:var(--ink,#edf4f2);
+}
+.new-year-cover {display:block;min-width:0}
+.new-year-cover img {display:block;width:100%;height:auto;border-radius:6px}
+.new-year-copy{min-width:0}
+.new-year-label {font:500 .78rem/1.4 monospace;color:var(--link,#ffd087);margin:0 0 8px}
+.new-year-copy h2{line-height:1.2}
+.new-year-copy p:not(.new-year-label){font-size:.91rem;margin:.65rem 0;line-height:1.5}
+.new-year-copy .btn{margin-top:4px}
+@media(max-width:650px){
+  .new-year-feature:not([hidden]){grid-template-columns:1fr;gap:12px;margin-bottom:18px}
+  .new-year-copy h2{font-size:1.35rem}
+}
