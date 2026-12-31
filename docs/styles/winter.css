@@ -346,9 +346,9 @@
   100% { scale: 1.09; opacity: 0; }
 }
 
-.party-night { position: relative; }
+.brand.party-night { position: relative; padding-top: 22px; }
 .party-cap {
-  position: absolute; width: 41px; height: 33px; left: -6px; top: -22px;
+  position: absolute; width: 36px; height: 29px; left: -2px; top: 0;
   pointer-events: none; overflow: visible;
 }
 .party-sparkler { visibility: hidden; }
